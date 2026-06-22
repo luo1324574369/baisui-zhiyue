@@ -9,17 +9,21 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+
         :root {
-            --gold: #FFD700;
-            --gold-light: #FFFACD;
-            --green: #228B22;
-            --blue: #1E90FF;
-            --cream: #FFF8DC;
-            --text: #2F4F4F;
-            --bg-gradient: linear-gradient(135deg, #FFF8DC 0%, #FFFAF0 50%, #F0FFF0 100%);
+            --gold: #D4A84B;
+            --gold-light: #F5E6C8;
+            --gold-bg: #FFFBF0;
+            --green: #5E8C3C;
+            --green-light: #E8F0DE;
+            --deep: #2C3E50;
+            --text: #3E4A5C;
+            --text-light: #7A8596;
+            --bg-gradient: linear-gradient(180deg, #FFFBF0 0%, #F5F7F0 50%, #E8F0DE 100%);
         }
+
+        * { -webkit-font-smoothing: antialiased; }
 
         body {
             font-family: 'Noto Sans SC', sans-serif;
@@ -32,59 +36,137 @@
             font-family: 'Noto Serif SC', serif;
         }
 
-        .gold-text {
-            color: var(--gold);
-            text-shadow: 0 2px 4px rgba(255, 215, 0, 0.3);
+        .serif { font-family: 'Noto Serif SC', serif; }
+
+        /* ============ 手机外壳模拟 ============ */
+        .phone-frame {
+            width: 360px;
+            height: 740px;
+            background: #1A1A1A;
+            border-radius: 54px;
+            padding: 12px;
+            box-shadow:
+                0 0 0 2px #2A2A2A,
+                0 50px 100px -20px rgba(0, 0, 0, 0.3),
+                0 30px 60px -30px rgba(0, 0, 0, 0.4),
+                inset 0 0 20px rgba(255, 255, 255, 0.05);
+            position: relative;
         }
 
-        .glass-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .wave-bg {
-            position: absolute;
+        .phone-screen {
             width: 100%;
             height: 100%;
+            background: linear-gradient(180deg, #FFFBF0 0%, #F5F7F0 100%);
+            border-radius: 44px;
             overflow: hidden;
-            z-index: -1;
+            position: relative;
         }
 
-        .wave {
+        .phone-notch {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 200%;
-            height: 200px;
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23FFD700' fill-opacity='0.1' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
-            background-size: 50% 100%;
-            animation: wave 10s linear infinite;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 30px;
+            background: #1A1A1A;
+            border-radius: 20px;
+            z-index: 100;
         }
 
-        @keyframes wave {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+        .phone-status-bar {
+            padding: 20px 28px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--deep);
         }
 
-        .float-animation {
-            animation: float 6s ease-in-out infinite;
+        /* ============ 星级评分系统 ============ */
+        .star-rating {
+            display: inline-flex;
+            gap: 4px;
         }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
+        .star {
+            width: 32px;
+            height: 32px;
+            position: relative;
+            transition: all 0.3s ease;
         }
 
-        .pulse-animation {
-            animation: pulse 2s ease-in-out infinite;
+        .star.filled svg {
+            fill: var(--gold);
+            stroke: var(--gold);
+            filter: drop-shadow(0 2px 4px rgba(212, 168, 75, 0.4));
         }
 
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.05); opacity: 0.8; }
+        .star.empty svg {
+            fill: none;
+            stroke: #D0D5DD;
         }
 
+        /* ============ 百岁之约曲线 ============ */
+        .curve-container {
+            position: relative;
+            height: 220px;
+            background: linear-gradient(180deg, rgba(255, 251, 240, 0.8) 0%, rgba(232, 240, 222, 0.3) 100%);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .curve-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .curve-line {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 2px 6px rgba(212, 168, 75, 0.3));
+        }
+
+        .curve-line-target {
+            fill: none;
+            stroke: rgba(212, 168, 75, 0.25);
+            stroke-width: 1.5;
+            stroke-dasharray: 4 4;
+        }
+
+        .user-dot {
+            animation: glow-pulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 4px rgba(94, 140, 60, 0.6));
+            }
+            50% {
+                filter: drop-shadow(0 0 12px rgba(94, 140, 60, 0.9));
+            }
+        }
+
+        /* ============ 卡片样式 ============ */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 168, 75, 0.15);
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(139, 120, 60, 0.08);
+        }
+
+        .warm-card {
+            background: linear-gradient(135deg, #FFFBF0 0%, #F5EFE0 100%);
+            border: 1px solid rgba(212, 168, 75, 0.2);
+            border-radius: 24px;
+        }
+
+        /* ============ 动画 ============ */
         .fade-in {
             opacity: 0;
             transform: translateY(30px);
@@ -96,6 +178,166 @@
             transform: translateY(0);
         }
 
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ============ 成长路径时间轴 ============ */
+        .growth-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .growth-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50px;
+            height: 4px;
+            background: #E8E4D5;
+            border-radius: 4px;
+        }
+
+        .growth-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--green) 100%);
+            border-radius: 4px;
+            width: 65%;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .growth-node {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .growth-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border: 3px solid #E8E4D5;
+            transition: all 0.5s ease;
+            margin-bottom: 12px;
+        }
+
+        .growth-dot.passed {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--green) 100%);
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(212, 168, 75, 0.4);
+        }
+
+        .growth-dot.current {
+            background: #fff;
+            border-color: var(--green);
+            box-shadow: 0 0 0 6px rgba(94, 140, 60, 0.15), 0 4px 12px rgba(94, 140, 60, 0.3);
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        /* ============ 波浪背景 ============ */
+        .wave-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 180px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23D4A84B' fill-opacity='0.15' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,380,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: 50% 100%;
+            animation: wave 12s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ============ 小星级（模块内用） ============ */
+        .mini-star svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ============ 金色大数字动画 ============ */
+        .big-number {
+            background: linear-gradient(135deg, #D4A84B 0%, #F5D67A 50%, #D4A84B 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(212, 168, 75, 0.3));
+        }
+
+        /* ============ 故事卡 ============ */
+        .story-card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
+            border: 1px solid rgba(212, 168, 75, 0.2);
+            border-radius: 28px;
+            box-shadow: 0 8px 30px rgba(139, 120, 60, 0.12);
+        }
+
+        /* ============ 按钮 ============ */
+        .gold-btn {
+            background: linear-gradient(135deg, #D4A84B 0%, #C09540 100%);
+            color: white;
+            border-radius: 50px;
+            padding: 14px 36px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(212, 168, 75, 0.4);
+        }
+
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(212, 168, 75, 0.5);
+        }
+
+        .ghost-btn {
+            background: white;
+            color: var(--text);
+            border: 1.5px solid rgba(212, 168, 75, 0.3);
+            border-radius: 50px;
+            padding: 14px 36px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .ghost-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ============ 移动端响应 ============ */
+        @media (max-width: 768px) {
+            .phone-frame {
+                width: 320px;
+                height: 660px;
+            }
+        }
+
+        /* ============ 导航栏 ============ */
         .nav-link {
             position: relative;
             transition: color 0.3s ease;
@@ -104,7 +346,7 @@
         .nav-link::after {
             content: '';
             position: absolute;
-            bottom: -4px;
+            bottom: -6px;
             left: 0;
             width: 0;
             height: 2px;
@@ -112,654 +354,1296 @@
             transition: width 0.3s ease;
         }
 
-        .nav-link:hover::after {
-            width: 100%;
-        }
+        .nav-link:hover::after { width: 100%; }
 
-        .life-bar {
-            background: linear-gradient(90deg, var(--green) 0%, var(--gold) 50%, var(--blue) 100%);
-            border-radius: 50px;
-            height: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .life-bar::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-            animation: shimmer 2s infinite;
-        }
-
-        @keyframes shimmer {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
-        }
-
-        .glass-btn {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.9) 0%, rgba(255, 180, 0, 0.9) 100%);
-            color: #2F4F4F;
-            border: none;
-            padding: 12px 32px;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
-        }
-
-        .glass-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
-        }
-
-        .feature-card {
-            transition: all 0.3s ease;
+        /* ============ 标签 ============ */
+        .tag {
+            display: inline-block;
+            padding: 6px 14px;
             border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
         }
 
-        .feature-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-        }
+        .tag-gold { background: #FFF4D6; color: #8B6914; }
+        .tag-green { background: #E8F0DE; color: #4A6B2A; }
 
-        .testimonial-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 248, 220, 0.9) 100%);
-            border-radius: 20px;
-            padding: 30px;
-            position: relative;
-        }
-
-        .testimonial-card::before {
-            content: '"';
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            font-size: 60px;
-            color: rgba(255, 215, 0, 0.3);
-            font-family: serif;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 300px;
-            width: 100%;
-        }
-
-        .timeline-item {
-            position: relative;
-            padding-left: 40px;
-            padding-bottom: 30px;
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: 10px;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: linear-gradient(180deg, var(--gold) 0%, var(--green) 100%);
-        }
-
-        .timeline-dot {
-            position: absolute;
-            left: 0;
-            top: 5px;
-            width: 22px;
-            height: 22px;
-            background: white;
-            border: 3px solid var(--gold);
+        /* ============ 用户头像 ============ */
+        .avatar-circle {
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
+            background: linear-gradient(135deg, #F5E6C8 0%, #D4A84B 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(212, 168, 75, 0.3);
+        }
+
+        /* ============ 健康环 ============ */
+        .health-ring-wrapper {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .health-ring-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ============ 场景图标卡片 ============ */
+        .scene-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
         }
     </style>
 </head>
 <body>
-    <header class="fixed top-0 left-0 right-0 z-50 glass-card">
+
+    <!-- ============ 导航栏 ============ -->
+    <header class="fixed top-0 left-0 right-0 z-50" style="background: rgba(255, 251, 240, 0.92); backdrop-filter: blur(12px);">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center">
-                    <i data-lucide="heart-pulse" class="w-6 h-6 text-white"></i>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D4A84B 0%, #C09540 100%);">
+                    <i data-lucide="heart" class="w-5 h-5 text-white fill-current"></i>
                 </div>
-                <span class="text-xl font-bold text-gray-800">百岁之约</span>
+                <span class="text-xl font-bold serif" style="color: var(--deep);">百岁之约</span>
             </div>
-            <nav class="hidden md:flex gap-8">
-                <a href="#features" class="nav-link text-gray-700 font-medium">核心功能</a>
-                <a href="#visualization" class="nav-link text-gray-700 font-medium">生命洞察</a>
-                <a href="#scenarios" class="nav-link text-gray-700 font-medium">应用场景</a>
-                <a href="#testimonials" class="nav-link text-gray-700 font-medium">用户心声</a>
-                <a href="#roadmap" class="nav-link text-gray-700 font-medium">发展规划</a>
-                <a href="#cta" class="glass-btn">立即体验</a>
+            <nav class="hidden md:flex gap-8 items-center">
+                <a href="#concept" class="nav-link text-sm font-medium" style="color: var(--text);">核心理念</a>
+                <a href="#story" class="nav-link text-sm font-medium" style="color: var(--text);">张女士的故事</a>
+                <a href="app.html" target="_blank" rel="noopener" class="nav-link text-sm font-medium" style="color: var(--text);">App 体验 <span style="font-size:10px; color:#C09540;">↗</span></a>
+                <a href="#roadmap" class="nav-link text-sm font-medium" style="color: var(--text);">发展路径</a>
+                <a href="app.html" target="_blank" rel="noopener" class="gold-btn text-sm">开始体验 ↗</a>
             </nav>
             <button class="md:hidden" id="menu-btn">
-                <i data-lucide="menu" class="w-6 h-6 text-gray-700"></i>
+                <i data-lucide="menu" class="w-6 h-6" style="color: var(--deep);"></i>
             </button>
-        </div>
-        <div id="mobile-menu" class="hidden md:hidden glass-card">
-            <nav class="flex flex-col p-4 gap-4">
-                <a href="#features" class="text-gray-700 font-medium">核心功能</a>
-                <a href="#visualization" class="text-gray-700 font-medium">生命洞察</a>
-                <a href="#scenarios" class="text-gray-700 font-medium">应用场景</a>
-                <a href="#testimonials" class="text-gray-700 font-medium">用户心声</a>
-                <a href="#roadmap" class="text-gray-700 font-medium">发展规划</a>
-                <a href="#cta" class="glass-btn text-center">立即体验</a>
-            </nav>
         </div>
     </header>
 
-    <section class="min-h-screen flex items-center justify-center relative pt-20 overflow-hidden">
+    <!-- ============ Hero 主视觉 ============ -->
+    <section class="min-h-screen flex items-center justify-center relative pt-24 pb-16 overflow-hidden">
         <div class="wave-bg">
             <div class="wave"></div>
         </div>
-        <div class="max-w-7xl mx-auto px-6 py-12 text-center">
-            <div class="fade-in" data-delay="0">
-                <span class="inline-block px-4 py-2 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium mb-6">
-                    AI驱动的数字生命伙伴
-                </span>
-            </div>
-            <h1 class="fade-in text-4xl md:text-6xl lg:text-7xl font-bold text-gray-800 mb-6 leading-tight" data-delay="100">
-                陪伴你活出
-                <span class="gold-text">超越百岁</span>
-                的生命
-            </h1>
-            <p class="fade-in text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-10" data-delay="200">
-                今天流下的每一滴汗、多睡的那一小时，都在延长你健康、有活力的生命长度。<br>
-                让你的最后十年，依然能跑、能爱、能创造。
-            </p>
-            <div class="fade-in flex flex-col sm:flex-row gap-4 justify-center items-center" data-delay="300">
-                <a href="#features" class="glass-btn text-lg px-8 py-4">开启百岁之旅</a>
-                <a href="#visualization" class="px-8 py-4 border-2 border-gray-300 rounded-full text-gray-700 font-medium hover:border-yellow-400 hover:text-yellow-600 transition-all">
-                    体验生命计算器
-                </a>
-            </div>
-            <div class="fade-in mt-16 flex justify-center" data-delay="400">
-                <div class="relative">
-                    <div class="w-64 h-64 rounded-full bg-gradient-to-br from-yellow-200 to-yellow-400 opacity-30 float-animation"></div>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-48 h-48 rounded-full bg-white shadow-xl flex flex-col items-center justify-center">
-                            <span class="text-5xl font-bold gold-text">85</span>
-                            <span class="text-gray-600 mt-2">岁健康预期</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="features" class="py-24 relative">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">三大核心功能</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">默默读懂你的身体，把复杂数据变成温暖行动</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="feature-card glass-card p-8 text-center fade-in" data-delay="0">
-                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i data-lucide="watch" class="w-8 h-8 text-blue-600"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">智能数据解读</h3>
-                    <p class="text-gray-600">自动接入你的智能手表、健康报告、身体数据，用AI技术解读每一个生理指标背后的意义。</p>
-                    <div class="mt-6 flex justify-center gap-2">
-                        <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">心率监测</span>
-                        <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">睡眠分析</span>
-                        <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">运动追踪</span>
-                    </div>
-                </div>
-                <div class="feature-card glass-card p-8 text-center fade-in" data-delay="100">
-                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i data-lucide="sparkles" class="w-8 h-8 text-green-600"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">温暖行动建议</h3>
-                    <p class="text-gray-600">把复杂的生理指标变成今天的一个小行动、一句话鼓励、一个早睡提醒，让健康融入生活。</p>
-                    <div class="mt-6 flex justify-center gap-2">
-                        <span class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs">个性化建议</span>
-                        <span class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs">温暖提醒</span>
-                        <span class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs">每日鼓励</span>
-                    </div>
-                </div>
-                <div class="feature-card glass-card p-8 text-center fade-in" data-delay="200">
-                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i data-lucide="trending-up" class="w-8 h-8 text-yellow-600"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">生命进度可视化</h3>
-                    <p class="text-gray-600">让你清楚看到：今天流下的每一滴汗、多睡的那一小时，都在延长你健康、有活力的生命长度。</p>
-                    <div class="mt-6 flex justify-center gap-2">
-                        <span class="px-3 py-1 bg-yellow-50 text-yellow-600 rounded-full text-xs">生命曲线</span>
-                        <span class="px-3 py-1 bg-yellow-50 text-yellow-600 rounded-full text-xs">健康趋势</span>
-                        <span class="px-3 py-1 bg-yellow-50 text-yellow-600 rounded-full text-xs">成就系统</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="visualization" class="py-24 bg-white/50">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">生命洞察中心</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">输入你的健康数据，看看你的生命长度会如何变化</p>
-            </div>
+        <div class="max-w-7xl mx-auto px-6 py-12 relative z-10">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div class="glass-card p-8 rounded-2xl">
-                    <h3 class="text-xl font-bold text-gray-800 mb-6">生命长度计算器</h3>
-                    <div class="space-y-6">
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">睡眠质量 (0-100)</label>
-                            <input type="range" id="sleep-input" min="0" max="100" value="70" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-yellow-500">
-                            <div class="flex justify-between text-sm text-gray-500 mt-1">
-                                <span>较差</span>
-                                <span id="sleep-value">70</span>
-                                <span>优秀</span>
+
+                <!-- 左侧：文案 -->
+                <div class="fade-in" data-delay="0">
+                    <span class="tag tag-gold mb-6 inline-block">
+                        <i data-lucide="sparkles" class="w-3 h-3 inline mr-1" style="stroke-width: 3;"></i>
+                        AI 驱动的数字生命伙伴
+                    </span>
+                    <h1 class="serif text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6" style="color: var(--deep);">
+                        你此刻的每一个选择<br>
+                        都在书写<span class="big-number">百岁之约</span>
+                    </h1>
+                    <p class="text-lg leading-relaxed mb-8" style="color: var(--text-light); max-width: 520px;">
+                        我们不预测你能活多久。<br>
+                        我们告诉你——今天的你，是否正走在高标准健康生活的道路上。
+                    </p>
+
+                    <!-- 星级示意 -->
+                    <div class="glass-card p-6 mb-8" style="max-width: 460px;">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <div class="text-xs mb-1" style="color: var(--text-light);">今日健康评分</div>
+                                <div class="serif text-3xl font-bold" style="color: var(--deep);">4 <span class="text-base font-normal" style="color: var(--text-light);">/ 5 星</span></div>
+                            </div>
+                            <div class="star-rating">
+                                <span class="star filled mini-star">
+                                    <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                </span>
+                                <span class="star filled mini-star">
+                                    <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                </span>
+                                <span class="star filled mini-star">
+                                    <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                </span>
+                                <span class="star filled mini-star">
+                                    <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                </span>
+                                <span class="star empty mini-star">
+                                    <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                </span>
                             </div>
                         </div>
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">每日运动 (分钟)</label>
-                            <input type="range" id="exercise-input" min="0" max="120" value="30" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-500">
-                            <div class="flex justify-between text-sm text-gray-500 mt-1">
-                                <span>0分钟</span>
-                                <span id="exercise-value">30</span>
-                                <span>120分钟</span>
-                            </div>
+                        <div class="flex items-start gap-3 p-3 rounded-xl" style="background: #FFF4D6;">
+                            <i data-lucide="sunrise" class="w-5 h-5 mt-0.5" style="color: #8B6914;"></i>
+                            <p class="text-sm leading-relaxed" style="color: #5C4A1A;">
+                                你正在<span class="font-semibold">健康的轨道上</span>。昨晚睡眠 7.3 小时，心率平稳，再走 2000 步就达到今日目标了。
+                            </p>
                         </div>
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">静息心率 (次/分钟)</label>
-                            <input type="range" id="heart-input" min="40" max="120" value="70" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500">
-                            <div class="flex justify-between text-sm text-gray-500 mt-1">
-                                <span>40</span>
-                                <span id="heart-value">70</span>
-                                <span>120</span>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">压力水平 (0-100)</label>
-                            <input type="range" id="stress-input" min="0" max="100" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-500">
-                            <div class="flex justify-between text-sm text-gray-500 mt-1">
-                                <span>轻松</span>
-                                <span id="stress-value">50</span>
-                                <span>高压</span>
-                            </div>
-                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#story" class="gold-btn">看看张女士的 3 个月变化</a>
+                        <a href="app.html" target="_blank" rel="noopener" class="ghost-btn">体验 App Demo ↗</a>
                     </div>
                 </div>
-                <div class="space-y-8">
-                    <div class="glass-card p-8 rounded-2xl text-center">
-                        <div class="text-gray-600 mb-2">你的健康寿命预期</div>
-                        <div class="text-6xl font-bold gold-text mb-4 pulse-animation" id="life-score">85.2</div>
-                        <div class="text-sm text-gray-500">岁</div>
-                        <div class="mt-6">
-                            <div class="flex justify-between text-sm text-gray-600 mb-2">
-                                <span>当前进度</span>
-                                <span>目标: 100岁</span>
+
+                <!-- 右侧：手机壳模拟 -->
+                <div class="fade-in flex justify-center" data-delay="200">
+                    <div class="phone-frame float-animation">
+                        <div class="phone-screen">
+                            <div class="phone-notch"></div>
+
+                            <!-- 状态栏 -->
+                            <div class="phone-status-bar">
+                                <span>9:41</span>
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="battery-medium" class="w-4 h-4"></i>
+                                </span>
                             </div>
-                            <div class="life-bar">
-                                <div class="h-full bg-gradient-to-r from-green-400 to-yellow-400" id="life-bar-fill" style="width: 85%"></div>
+
+                            <!-- App 内容 -->
+                            <div class="px-5 py-2">
+
+                                <!-- 顶部问候 -->
+                                <div class="flex items-center gap-3 mb-5">
+                                    <div class="avatar-circle" style="width: 44px; height: 44px; font-size: 16px;">张</div>
+                                    <div>
+                                        <div class="text-xs" style="color: var(--text-light);">早上好，</div>
+                                        <div class="serif font-bold" style="color: var(--deep); font-size: 15px;">今天感觉如何？</div>
+                                    </div>
+                                </div>
+
+                                <!-- 核心卡片：百岁之约曲线 -->
+                                <div class="story-card p-4 mb-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <div>
+                                            <div class="text-xs" style="color: var(--text-light);">你的健康轨道</div>
+                                            <div class="serif font-bold" style="color: var(--deep); font-size: 17px;">走在百岁之约的路上</div>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="tag tag-green" style="font-size: 10px; padding: 4px 10px;">
+                                                <i data-lucide="check" class="w-3 h-3 inline mr-0.5"></i>
+                                                轨道正常
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- 简化版曲线（手机内） -->
+                                    <div class="curve-container" style="height: 140px; margin: 0 -4px;">
+                                        <svg class="curve-svg" viewBox="0 0 340 140" preserveAspectRatio="none">
+                                            <!-- 目标区域带 -->
+                                            <path d="M 0,100 Q 60,80 110,70 T 220,50 T 340,30" fill="none" stroke="rgba(212,168,75,0.35)" stroke-width="18" stroke-linecap="round"/>
+                                            <!-- 百岁之约曲线 -->
+                                            <path class="curve-line" d="M 0,100 Q 60,80 110,70 T 220,50 T 340,30"/>
+                                            <!-- 用户路径（实线部分已走过） -->
+                                            <path d="M 0,115 Q 50,105 100,95 T 200,70" fill="none" stroke="#5E8C3C" stroke-width="3" stroke-linecap="round" stroke-dasharray="0"/>
+                                            <!-- 用户当前点 -->
+                                            <circle cx="200" cy="70" r="7" fill="#5E8C3C" class="user-dot"/>
+                                            <circle cx="200" cy="70" r="3" fill="#fff"/>
+                                        </svg>
+                                        <div class="absolute text-xs" style="bottom: 8px; right: 12px; color: var(--text-light);">
+                                            今天 · 已走 3 个月
+                                        </div>
+                                    </div>
+
+                                    <!-- 今日状态 -->
+                                    <div class="grid grid-cols-3 gap-2 mt-4 pt-4" style="border-top: 1px dashed rgba(212, 168, 75, 0.25);">
+                                        <div class="text-center">
+                                            <div class="serif font-bold" style="color: var(--deep); font-size: 15px;">7.3h</div>
+                                            <div class="text-xs" style="color: var(--text-light);">睡眠</div>
+                                        </div>
+                                        <div class="text-center" style="border-left: 1px solid rgba(212,168,75,0.2); border-right: 1px solid rgba(212,168,75,0.2);">
+                                            <div class="serif font-bold" style="color: var(--deep); font-size: 15px;">68</div>
+                                            <div class="text-xs" style="color: var(--text-light);">心率</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="serif font-bold" style="color: var(--deep); font-size: 15px;">8.2k</div>
+                                            <div class="text-xs" style="color: var(--text-light);">步数</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 今日建议 -->
+                                <div class="warm-card p-4 mb-4">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(212, 168, 75, 0.15);">
+                                            <i data-lucide="footprints" class="w-4 h-4" style="color: #8B6914;"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-semibold text-sm mb-1" style="color: var(--deep);">今日一个小行动</div>
+                                            <p class="text-xs leading-relaxed" style="color: var(--text-light);">
+                                                再走 2000 步（约 15 分钟），就能让今天的评分维持在 4 星以上。
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 5 维度评分 -->
+                                <div class="glass-card p-4">
+                                    <div class="text-xs mb-3" style="color: var(--text-light);">健康五维</div>
+                                    <div class="space-y-2.5">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="moon" class="w-3.5 h-3.5" style="color: var(--gold);"></i>
+                                            <span class="text-xs flex-1" style="color: var(--text);">睡眠</span>
+                                            <div class="flex gap-0.5">
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3" style="color: #E0DCC8;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="activity" class="w-3.5 h-3.5" style="color: var(--green);"></i>
+                                            <span class="text-xs flex-1" style="color: var(--text);">运动</span>
+                                            <div class="flex gap-0.5">
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3" style="color: #E0DCC8;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="heart-pulse" class="w-3.5 h-3.5" style="color: #C0392B;"></i>
+                                            <span class="text-xs flex-1" style="color: var(--text);">心血管</span>
+                                            <div class="flex gap-0.5">
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3" style="color: #E0DCC8;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="brain" class="w-3.5 h-3.5" style="color: #7D3C98;"></i>
+                                            <span class="text-xs flex-1" style="color: var(--text);">压力</span>
+                                            <div class="flex gap-0.5">
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3" style="color: #E0DCC8;"></i>
+                                                <i data-lucide="star" class="w-3 h-3" style="color: #E0DCC8;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="utensils" class="w-3.5 h-3.5" style="color: #E67E22;"></i>
+                                            <span class="text-xs flex-1" style="color: var(--text);">饮食</span>
+                                            <div class="flex gap-0.5">
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3 fill-current" style="color: var(--gold);"></i>
+                                                <i data-lucide="star" class="w-3 h-3" style="color: #E0DCC8;"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="glass-card p-6 rounded-2xl">
-                        <div class="text-gray-600 text-sm mb-4">今日健康建议</div>
-                        <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-200">
-                            <div class="flex items-start gap-3">
-                                <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-500 mt-0.5"></i>
-                                <p class="text-gray-700" id="daily-tip">今天的运动表现不错！如果今晚能在23点前入睡，你的健康寿命预计会增加0.3岁。</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="healthChart"></canvas>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="scenarios" class="py-24">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">典型应用场景</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">在每一天的不同时刻，百岁之约温暖陪伴着你</p>
+    <!-- ============ 核心理念 ============ -->
+    <section id="concept" class="py-24 relative">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <span class="tag tag-gold mb-4 inline-block">为什么是百岁之约</span>
+                <h2 class="serif text-3xl md:text-5xl font-bold mb-6" style="color: var(--deep);">
+                    我们不预测寿命<br>
+                    我们守护<span class="big-number">你的健康轨道</span>
+                </h2>
+                <p class="text-lg" style="color: var(--text-light); max-width: 600px; margin: 0 auto;">
+                    当健康不再是冷冰冰的数字和焦虑的预期，而是一条温暖的轨道——你在上面，还是偏离了它。
+                </p>
             </div>
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="w-14 h-14 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i data-lucide="sun" class="w-7 h-7 text-yellow-600"></i>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="story-card p-8 fade-in">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background: linear-gradient(135deg, #FFF4D6 0%, #F5E6C8 100%);">
+                        <i data-lucide="map" class="w-7 h-7" style="color: var(--gold);"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-2">清晨唤醒</h3>
-                    <p class="text-gray-600 text-sm">醒来即看到昨晚的睡眠质量分析和今日健康建议</p>
+                    <h3 class="serif text-xl font-bold mb-3" style="color: var(--deep);">一条清晰的健康路径</h3>
+                    <p class="leading-relaxed" style="color: var(--text-light);">
+                        百岁之约曲线——基于大量健康数据提炼的理想生活路径。你只需知道自己是否仍在"道上"。
+                    </p>
                 </div>
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i data-lucide="activity" class="w-7 h-7 text-green-600"></i>
+
+                <div class="story-card p-8 fade-in" data-delay="100">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background: linear-gradient(135deg, #E8F0DE 0%, #D0E0BD 100%);">
+                        <i data-lucide="sparkles" class="w-7 h-7" style="color: var(--green);"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-2">运动激励</h3>
-                    <p class="text-gray-600 text-sm">运动后即时查看健康数据变化和生命长度的增长</p>
+                    <h3 class="serif text-xl font-bold mb-3" style="color: var(--deep);">每天一个小行动</h3>
+                    <p class="leading-relaxed" style="color: var(--text-light);">
+                        不是严苛的计划，只是"再走 2000 步""今晚 11 点前睡"这样的小建议。完成它，就守住了今天的星。
+                    </p>
                 </div>
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i data-lucide="alert-circle" class="w-7 h-7 text-blue-600"></i>
+
+                <div class="story-card p-8 fade-in" data-delay="200">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background: linear-gradient(135deg, #FFE8D6 0%, #F5D6B0 100%);">
+                        <i data-lucide="trending-up" class="w-7 h-7" style="color: #C0392B;"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-2">健康预警</h3>
-                    <p class="text-gray-600 text-sm">异常指标及时提醒，防患于未然</p>
-                </div>
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i data-lucide="moon" class="w-7 h-7 text-purple-600"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-2">睡前回顾</h3>
-                    <p class="text-gray-600 text-sm">总结今日健康成就，收到温暖的晚安提醒</p>
+                    <h3 class="serif text-xl font-bold mb-3" style="color: var(--deep);">看得见的成长</h3>
+                    <p class="leading-relaxed" style="color: var(--text-light);">
+                        从 3 星到 4 星，从偶尔偏离到稳定在轨道上。每一颗星的提升，都是你真实生活的改变。
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="testimonials" class="py-24 bg-white/50">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">用户心声</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">他们正在用百岁之约改变自己的生命轨迹</p>
+    <!-- ============ 张女士的故事（核心模块） ============ -->
+    <section id="story" class="py-24 relative" style="background: linear-gradient(180deg, #FFFBF0 0%, #F5F0E0 100%);">
+        <div class="max-w-6xl mx-auto px-6">
+
+            <!-- 标题 -->
+            <div class="text-center mb-14 fade-in">
+                <span class="tag tag-green mb-4 inline-block">真实用户故事</span>
+                <h2 class="serif text-3xl md:text-5xl font-bold mb-5" style="color: var(--deep);">
+                    张女士的<span class="big-number">3 个月</span>
+                </h2>
+                <p class="text-lg" style="color: var(--text-light);">
+                    45 岁，都市白领，3 个月，从 3 星到 4 星，离百岁之约曲线越来越近
+                </p>
             </div>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="testimonial-card fade-in" data-delay="0">
-                    <p class="text-gray-700 mb-6 relative z-10">自从用了百岁之约，我开始关注每天的睡眠质量。现在我每天早上醒来都能看到自己的生命进度在增长，这种感觉真的很棒！</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 bg-yellow-200 rounded-full flex items-center justify-center">
-                            <i data-lucide="user" class="w-6 h-6 text-yellow-600"></i>
+
+            <!-- 故事主体卡片 -->
+            <div class="grid lg:grid-cols-5 gap-8 items-start mb-12">
+
+                <!-- 左侧：张女士信息 + 前后对比 -->
+                <div class="lg:col-span-2 fade-in">
+                    <div class="story-card p-8 mb-6">
+                        <div class="flex items-center gap-4 mb-6 pb-6" style="border-bottom: 1px dashed rgba(212,168,75,0.3);">
+                            <div class="avatar-circle">张</div>
+                            <div>
+                                <div class="serif text-xl font-bold" style="color: var(--deep);">张女士</div>
+                                <div class="text-sm" style="color: var(--text-light);">45 岁 · 都市白领 · 使用百岁之约 3 个月</div>
+                            </div>
                         </div>
-                        <div>
-                            <div class="font-bold text-gray-800">张女士</div>
-                            <div class="text-sm text-gray-500">45岁 · 坚持使用6个月</div>
+
+                        <div class="space-y-5">
+                            <!-- 3 个月前 -->
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-xs" style="color: var(--text-light);">3 个月前</span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 rounded-xl" style="background: #FAF7EF;">
+                                    <div class="star-rating">
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star empty mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star empty mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                    </div>
+                                    <span class="serif font-bold text-xl" style="color: #8B6914;">3 星</span>
+                                </div>
+                                <div class="text-sm mt-2 pl-2" style="color: var(--text-light);">
+                                    "每天都觉得累，睡眠不到 6 小时，几乎不运动。"
+                                </div>
+                            </div>
+
+                            <!-- 箭头 -->
+                            <div class="text-center">
+                                <i data-lucide="arrow-down" class="w-6 h-6" style="color: var(--green);"></i>
+                            </div>
+
+                            <!-- 现在 -->
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-xs" style="color: var(--text-light);">现在</span>
+                                    <span class="tag tag-green" style="font-size: 10px; padding: 3px 10px;">提升中</span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 rounded-xl" style="background: linear-gradient(135deg, #FFF4D6 0%, #E8F0DE 100%);">
+                                    <div class="star-rating">
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star filled mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                        <span class="star empty mini-star">
+                                            <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"/></svg>
+                                        </span>
+                                    </div>
+                                    <span class="serif font-bold text-xl big-number">4 星</span>
+                                </div>
+                                <div class="text-sm mt-2 pl-2" style="color: var(--text-light);">
+                                    "每天睡 7 小时以上，走 8000 步，整个人都轻盈了。"
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="mt-4 flex gap-1">
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
+
+                    <!-- 关键指标变化 -->
+                    <div class="story-card p-6">
+                        <div class="text-sm mb-4" style="color: var(--deep); font-weight: 600;">关键指标变化</div>
+                        <div class="space-y-3.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="moon" class="w-4 h-4" style="color: var(--gold);"></i>
+                                    <span class="text-sm" style="color: var(--text);">平均睡眠</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm" style="color: var(--text-light);">5.8h</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3" style="color: var(--green);"></i>
+                                    <span class="serif font-bold text-sm" style="color: var(--green);">7.3h</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="footprints" class="w-4 h-4" style="color: var(--green);"></i>
+                                    <span class="text-sm" style="color: var(--text);">日均步数</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm" style="color: var(--text-light);">3,200</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3" style="color: var(--green);"></i>
+                                    <span class="serif font-bold text-sm" style="color: var(--green);">8,500</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="heart-pulse" class="w-4 h-4" style="color: #C0392B;"></i>
+                                    <span class="text-sm" style="color: var(--text);">静息心率</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm" style="color: var(--text-light);">78</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3" style="color: var(--green);"></i>
+                                    <span class="serif font-bold text-sm" style="color: var(--green);">68</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="smile" class="w-4 h-4" style="color: #7D3C98;"></i>
+                                    <span class="text-sm" style="color: var(--text);">主观精力</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm" style="color: var(--text-light);">疲惫</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3" style="color: var(--green);"></i>
+                                    <span class="serif font-bold text-sm" style="color: var(--green);">充沛</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="testimonial-card fade-in" data-delay="100">
-                    <p class="text-gray-700 mb-6 relative z-10">以前总觉得健康管理很麻烦，百岁之约把一切都简化了。每天一个小行动，不知不觉中我的身体变好了很多。</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 bg-blue-200 rounded-full flex items-center justify-center">
-                            <i data-lucide="user" class="w-6 h-6 text-blue-600"></i>
+
+                <!-- 右侧：大曲线 + 成长路径 -->
+                <div class="lg:col-span-3 fade-in" data-delay="150">
+
+                    <!-- 百岁之约曲线（大图） -->
+                    <div class="story-card p-8 mb-6">
+                        <div class="flex items-start justify-between mb-6">
+                            <div>
+                                <div class="text-sm mb-1" style="color: var(--text-light);">百岁之约曲线</div>
+                                <div class="serif text-2xl font-bold" style="color: var(--deep);">张女士正在向它靠近</div>
+                            </div>
+                            <span class="tag tag-green">
+                                <i data-lucide="trending-up" class="w-3 h-3 inline mr-1"></i>
+                                轨道趋稳
+                            </span>
                         </div>
-                        <div>
-                            <div class="font-bold text-gray-800">李先生</div>
-                            <div class="text-sm text-gray-500">52岁 · 坚持使用1年</div>
+
+                        <div class="curve-container" style="height: 280px;">
+                            <svg class="curve-svg" id="story-curve" viewBox="0 0 600 280" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="curveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#D4A84B;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#5E8C3C;stop-opacity:1" />
+                                    </linearGradient>
+                                    <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#C09540;stop-opacity:0.6" />
+                                        <stop offset="100%" style="stop-color:#5E8C3C;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- 目标区域带（黄色柔光） -->
+                                <path d="M 0,220 Q 80,200 150,185 T 290,150 T 430,110 T 600,70"
+                                      fill="none" stroke="rgba(212,168,75,0.25)" stroke-width="40" stroke-linecap="round"/>
+                                <path d="M 0,220 Q 80,200 150,185 T 290,150 T 430,110 T 600,70"
+                                      fill="none" stroke="rgba(212,168,75,0.4)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 6"/>
+
+                                <!-- 百岁之约曲线（理想路径） -->
+                                <path class="curve-line" id="target-curve"
+                                      d="M 0,220 Q 80,200 150,185 T 290,150 T 430,110 T 600,70"
+                                      stroke="url(#curveGradient)"/>
+
+                                <!-- 用户走过的路径（实线） -->
+                                <path id="user-curve"
+                                      d="M 0,245 Q 50,240 100,235 T 200,215 T 280,190 T 380,155"
+                                      fill="none" stroke="#5E8C3C" stroke-width="4" stroke-linecap="round"
+                                      style="stroke-dasharray: 1200; stroke-dashoffset: 1200; transition: stroke-dashoffset 2.5s ease-out;"/>
+
+                                <!-- 起点标记 -->
+                                <circle cx="0" cy="245" r="8" fill="#C09540"/>
+                                <text x="12" y="235" font-size="11" fill="#8B6914" font-family="Noto Sans SC">起点 · 3 星</text>
+
+                                <!-- 用户当前位置（绿色圆点+光环） -->
+                                <circle cx="380" cy="155" r="16" fill="#5E8C3C" opacity="0.2">
+                                    <animate attributeName="r" values="14;22;14" dur="2.5s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0.3;0.05;0.3" dur="2.5s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle cx="380" cy="155" r="8" fill="#5E8C3C" stroke="#fff" stroke-width="3"/>
+                                <text x="395" y="145" font-size="12" fill="#4A6B2A" font-family="Noto Sans SC" font-weight="600">张女士 · 现在</text>
+                                <text x="395" y="162" font-size="11" fill="#7A8596" font-family="Noto Sans SC">4 星 · 轨道良好</text>
+
+                                <!-- 百岁之约标记 -->
+                                <circle cx="580" cy="75" r="10" fill="#D4A84B" stroke="#fff" stroke-width="3"/>
+                                <text x="520" y="55" font-size="12" fill="#8B6914" font-family="Noto Sans SC" font-weight="600">百岁之约</text>
+
+                                <!-- 年龄刻度（底部） -->
+                                <g font-size="10" fill="#9CA3AF" font-family="Noto Sans SC">
+                                    <line x1="0" y1="270" x2="600" y2="270" stroke="#E5E0CF" stroke-width="1"/>
+                                    <text x="0" y="262" text-anchor="middle">45岁</text>
+                                    <line x1="0" y1="266" x2="0" y2="274" stroke="#D4CFAF"/>
+                                    <text x="150" y="262" text-anchor="middle">55岁</text>
+                                    <line x1="150" y1="266" x2="150" y2="274" stroke="#D4CFAF"/>
+                                    <text x="300" y="262" text-anchor="middle">65岁</text>
+                                    <line x1="300" y1="266" x2="300" y2="274" stroke="#D4CFAF"/>
+                                    <text x="450" y="262" text-anchor="middle">80岁</text>
+                                    <line x1="450" y1="266" x2="450" y2="274" stroke="#D4CFAF"/>
+                                    <text x="580" y="262" text-anchor="middle">100岁</text>
+                                    <line x1="580" y1="266" x2="580" y2="274" stroke="#D4CFAF"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="mt-5 flex items-center justify-center gap-8 text-sm" style="color: var(--text-light);">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-1 rounded-full" style="background: linear-gradient(90deg, #D4A84B, #5E8C3C);"></div>
+                                <span>百岁之约曲线</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full" style="background: #5E8C3C;"></div>
+                                <span>张女士当前位置</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full" style="background: #C09540;"></div>
+                                <span>3 个月前起点</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="mt-4 flex gap-1">
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
+
+                    <!-- 3 个月里程碑（横向时间轴） -->
+                    <div class="story-card p-7">
+                        <div class="text-sm mb-6" style="color: var(--text-light);">3 个月成长里程碑</div>
+
+                        <div class="growth-timeline">
+                            <div class="growth-track"></div>
+                            <div class="growth-fill" id="growth-fill" style="width: 0%;"></div>
+
+                            <div class="flex items-start relative">
+                                <!-- 节点1：第1周 -->
+                                <div class="growth-node">
+                                    <div class="growth-dot passed">
+                                        <i data-lucide="check" class="w-4 h-4 text-white" style="stroke-width: 3;"></i>
+                                    </div>
+                                    <div class="serif font-bold text-xs mb-1" style="color: var(--deep);">第 1 周</div>
+                                    <div class="text-xs text-center leading-relaxed px-1" style="color: var(--text-light);">
+                                        开始早睡<br>23:00 前入睡
+                                    </div>
+                                </div>
+
+                                <!-- 节点2：第1个月 -->
+                                <div class="growth-node">
+                                    <div class="growth-dot passed">
+                                        <i data-lucide="check" class="w-4 h-4 text-white" style="stroke-width: 3;"></i>
+                                    </div>
+                                    <div class="serif font-bold text-xs mb-1" style="color: var(--deep);">第 1 个月</div>
+                                    <div class="text-xs text-center leading-relaxed px-1" style="color: var(--text-light);">
+                                        日均 6000 步<br>睡眠稳定 6.5h
+                                    </div>
+                                </div>
+
+                                <!-- 节点3：第2个月 -->
+                                <div class="growth-node">
+                                    <div class="growth-dot passed">
+                                        <i data-lucide="check" class="w-4 h-4 text-white" style="stroke-width: 3;"></i>
+                                    </div>
+                                    <div class="serif font-bold text-xs mb-1" style="color: var(--deep);">第 2 个月</div>
+                                    <div class="text-xs text-center leading-relaxed px-1" style="color: var(--text-light);">
+                                        每周 3 次运动<br>心率降至 72
+                                    </div>
+                                </div>
+
+                                <!-- 节点4：现在（第3个月） -->
+                                <div class="growth-node">
+                                    <div class="growth-dot current">
+                                        <span class="serif font-bold text-xs" style="color: var(--green);">★</span>
+                                    </div>
+                                    <div class="serif font-bold text-xs mb-1 big-number">现在</div>
+                                    <div class="text-xs text-center leading-relaxed px-1" style="color: var(--deep); font-weight: 500;">
+                                        进入 4 星<br>轨道持续稳定
+                                    </div>
+                                </div>
+
+                                <!-- 节点5：未来（5星目标） -->
+                                <div class="growth-node">
+                                    <div class="growth-dot" style="border-style: dashed;">
+                                        <i data-lucide="star" class="w-4 h-4" style="color: #C8C4B0;"></i>
+                                    </div>
+                                    <div class="serif font-bold text-xs mb-1" style="color: var(--text-light);">目标</div>
+                                    <div class="text-xs text-center leading-relaxed px-1" style="color: var(--text-light);">
+                                        稳定 5 星<br>成为日常
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 张女士的感受（温暖语言） -->
+                        <div class="mt-8 p-5 rounded-2xl" style="background: linear-gradient(135deg, #FFF8E8 0%, #F5F0E0 100%); border-left: 3px solid var(--gold);">
+                            <i data-lucide="quote" class="w-4 h-4 mb-2" style="color: var(--gold);"></i>
+                            <p class="text-sm leading-relaxed serif italic" style="color: var(--deep);">
+                                "以前我总觉得健康是件'等有空再说'的事。但每天打开百岁之约，看到我还在轨道上——那种安心，比任何体检报告都温暖。"
+                            </p>
+                        </div>
                     </div>
                 </div>
-                <div class="testimonial-card fade-in" data-delay="200">
-                    <p class="text-gray-700 mb-6 relative z-10">给我爸妈装了百岁之约，现在他们每天都在比谁的生命分数更高。看到他们积极运动、早睡早起，我真的很欣慰。</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 bg-green-200 rounded-full flex items-center justify-center">
-                            <i data-lucide="user" class="w-6 h-6 text-green-600"></i>
-                        </div>
-                        <div>
-                            <div class="font-bold text-gray-800">王小姐</div>
-                            <div class="text-sm text-gray-500">30岁 · 为父母使用</div>
-                        </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============ 典型场景（4 个卡片） ============ -->
+    <section class="py-24">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-14 fade-in">
+                <span class="tag tag-gold mb-4 inline-block">每一天的陪伴</span>
+                <h2 class="serif text-3xl md:text-5xl font-bold mb-4" style="color: var(--deep);">
+                    四个时刻，四次提醒
+                </h2>
+                <p class="text-lg" style="color: var(--text-light);">不是命令，是温暖的同行者</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+
+                <div class="story-card p-6 fade-in">
+                    <div class="scene-icon" style="background: linear-gradient(135deg, #FFF4D6 0%, #F5D67A 100%);">
+                        <i data-lucide="sunrise" class="w-6 h-6" style="color: #8B6914;"></i>
                     </div>
-                    <div class="mt-4 flex gap-1">
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-current"></i>
-                    </div>
+                    <h3 class="serif font-bold text-lg mb-2 text-center" style="color: var(--deep);">清晨唤醒</h3>
+                    <p class="text-sm text-center leading-relaxed" style="color: var(--text-light);">
+                        "昨晚你睡了 7.3 小时，非常棒。<br>今天试着走 8000 步，能保持 4 星。"
+                    </p>
                 </div>
+
+                <div class="story-card p-6 fade-in" data-delay="80">
+                    <div class="scene-icon" style="background: linear-gradient(135deg, #E8F0DE 0%, #A8C88C 100%);">
+                        <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <h3 class="serif font-bold text-lg mb-2 text-center" style="color: var(--deep);">运动激励</h3>
+                    <p class="text-sm text-center leading-relaxed" style="color: var(--text-light);">
+                        "你已经走了 6500 步！<br>再走一点，今天的运动就满 4 星了。"
+                    </p>
+                </div>
+
+                <div class="story-card p-6 fade-in" data-delay="160">
+                    <div class="scene-icon" style="background: linear-gradient(135deg, #FFE0D0 0%, #F5A88C 100%);">
+                        <i data-lucide="alert-circle" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <h3 class="serif font-bold text-lg mb-2 text-center" style="color: var(--deep);">轻度预警</h3>
+                    <p class="text-sm text-center leading-relaxed" style="color: var(--text-light);">
+                        "这两天心率偏高了一些。<br>今晚试试 10 分钟深呼吸放松。"
+                    </p>
+                </div>
+
+                <div class="story-card p-6 fade-in" data-delay="240">
+                    <div class="scene-icon" style="background: linear-gradient(135deg, #E8D6F0 0%, #A88CC8 100%);">
+                        <i data-lucide="moon" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <h3 class="serif font-bold text-lg mb-2 text-center" style="color: var(--deep);">睡前回顾</h3>
+                    <p class="text-sm text-center leading-relaxed" style="color: var(--text-light);">
+                        "今天你稳定在 4 星轨道上。<br>辛苦了，好好睡一觉吧。"
+                    </p>
+                </div>
+
             </div>
         </div>
     </section>
 
+    <!-- ============ App Demo：交互体验 ============ -->
+    <section id="app" class="py-24" style="background: linear-gradient(180deg, #F5F0E0 0%, #FFFBF0 100%);">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-14 fade-in">
+                <span class="tag tag-green mb-4 inline-block">可交互 Demo</span>
+                <h2 class="serif text-3xl md:text-5xl font-bold mb-4" style="color: var(--deep);">
+                    调节你的健康参数<br>
+                    看看你在<span class="big-number">哪颗星</span>
+                </h2>
+                <p class="text-lg" style="color: var(--text-light);">拖动下方滑块，体验评分如何响应真实的生活选择</p>
+            </div>
+
+            <!-- 交互区 -->
+            <div class="grid lg:grid-cols-2 gap-10 items-start">
+
+                <!-- 左：调节面板 -->
+                <div class="story-card p-8 fade-in">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold" style="color: var(--deep);">睡眠时长</label>
+                            <span class="serif font-bold text-lg" style="color: var(--gold);"><span id="sleep-val">7</span> 小时</span>
+                        </div>
+                        <input type="range" id="sleep-slider" min="3" max="10" value="7" step="0.5"
+                               class="w-full h-2 rounded-full cursor-pointer"
+                               style="background: #F0E8D0; accent-color: #D4A84B;">
+                        <div class="flex justify-between text-xs mt-1" style="color: var(--text-light);">
+                            <span>3h</span><span>6h</span><span>8h</span><span>10h</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold" style="color: var(--deep);">日均步数</label>
+                            <span class="serif font-bold text-lg" style="color: var(--green);"><span id="steps-val">8000</span> 步</span>
+                        </div>
+                        <input type="range" id="steps-slider" min="1000" max="15000" value="8000" step="500"
+                               class="w-full h-2 rounded-full cursor-pointer"
+                               style="background: #E5EED5; accent-color: #5E8C3C;">
+                        <div class="flex justify-between text-xs mt-1" style="color: var(--text-light);">
+                            <span>1k</span><span>5k</span><span>10k</span><span>15k</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold" style="color: var(--deep);">静息心率</label>
+                            <span class="serif font-bold text-lg" style="color: #C0392B;"><span id="hr-val">68</span> 次/分</span>
+                        </div>
+                        <input type="range" id="hr-slider" min="50" max="100" value="68"
+                               class="w-full h-2 rounded-full cursor-pointer"
+                               style="background: #F5E0D5; accent-color: #C0392B;">
+                        <div class="flex justify-between text-xs mt-1" style="color: var(--text-light);">
+                            <span>50</span><span>65</span><span>80</span><span>100</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold" style="color: var(--deep);">压力水平</label>
+                            <span class="serif font-bold text-lg" style="color: #7D3C98;"><span id="stress-val">4</span> / 10</span>
+                        </div>
+                        <input type="range" id="stress-slider" min="1" max="10" value="4"
+                               class="w-full h-2 rounded-full cursor-pointer"
+                               style="background: #EEE5F5; accent-color: #7D3C98;">
+                        <div class="flex justify-between text-xs mt-1" style="color: var(--text-light);">
+                            <span>轻松</span><span>一般</span><span>高压</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-6" style="border-top: 1px dashed rgba(212,168,75,0.3);">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="text-sm font-semibold" style="color: var(--deep);">你的健康等级</div>
+                            <div class="serif font-bold text-2xl big-number" id="total-stars-text">4 星 / 5 星</div>
+                        </div>
+                        <div class="flex justify-center gap-2 mb-4" id="total-stars">
+                            <!-- JS 填充 -->
+                        </div>
+                        <div class="p-4 rounded-xl" id="advice-box" style="background: #FFF4D6;">
+                            <p class="text-sm leading-relaxed" id="advice-text" style="color: #5C4A1A;">
+                                你的整体状态良好，稳定在 4 星轨道上。保持目前的睡眠和运动习惯，如果能把压力再降低一点，就有机会冲击 5 星了。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右：即时曲线（简化版） -->
+                <div class="fade-in" data-delay="150">
+                    <div class="story-card p-8 mb-5">
+                        <div class="flex items-start justify-between mb-5">
+                            <div>
+                                <div class="text-sm mb-1" style="color: var(--text-light);">你的健康轨道</div>
+                                <div class="serif text-2xl font-bold" id="track-status" style="color: var(--deep);">走在百岁之约的路上</div>
+                            </div>
+                            <span class="tag tag-green" id="status-tag">
+                                <i data-lucide="check" class="w-3 h-3 inline mr-1"></i>
+                                轨道正常
+                            </span>
+                        </div>
+
+                        <div class="curve-container" style="height: 280px;">
+                            <svg class="curve-svg" id="interactive-curve" viewBox="0 0 500 280" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="icGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#D4A84B;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#5E8C3C;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0,220 Q 80,200 150,185 T 290,150 T 430,110 T 500,90"
+                                      fill="none" stroke="rgba(212,168,75,0.2)" stroke-width="35" stroke-linecap="round"/>
+                                <path d="M 0,220 Q 80,200 150,185 T 290,150 T 430,110 T 500,90"
+                                      fill="none" stroke="rgba(212,168,75,0.45)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 6"/>
+                                <path d="M 0,220 Q 80,200 150,185 T 290,150 T 430,110 T 500,90"
+                                      fill="none" stroke="url(#icGradient)" stroke-width="3" stroke-linecap="round"/>
+                                <circle id="user-dot" cx="220" cy="165" r="14" fill="#5E8C3C" opacity="0.25">
+                                    <animate attributeName="r" values="12;20;12" dur="2.5s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0.3;0.05;0.3" dur="2.5s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle id="user-dot-core" cx="220" cy="165" r="7" fill="#5E8C3C" stroke="#fff" stroke-width="3"/>
+                                <text id="user-dot-label" x="235" y="160" font-size="12" fill="#4A6B2A" font-family="Noto Sans SC" font-weight="600">你在这里</text>
+                                <text id="user-dot-sub" x="235" y="177" font-size="11" fill="#7A8596" font-family="Noto Sans SC">4 星 · 轨道良好</text>
+                            </svg>
+                        </div>
+
+                        <div class="mt-5 flex items-center justify-between text-sm" style="color: var(--text-light);">
+                            <div class="flex items-center gap-2">
+                                <div class="w-5 h-0.5 rounded-full" style="background: linear-gradient(90deg, #D4A84B, #5E8C3C);"></div>
+                                <span>百岁之约曲线</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full" style="background: #5E8C3C;"></div>
+                                <span>你的当前位置</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 五维评分雷达 -->
+                    <div class="story-card p-7">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="serif font-bold text-lg" style="color: var(--deep);">健康五维评分</div>
+                            <span class="tag tag-gold">实时更新</span>
+                        </div>
+                        <div class="chart-container" style="height: 280px;">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 发展路径 ============ -->
     <section id="roadmap" class="py-24">
-        <div class="max-w-4xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">发展规划</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">从创意到产品，陪伴每一个人走向百岁</p>
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-14 fade-in">
+                <span class="tag tag-gold mb-4 inline-block">发展路径</span>
+                <h2 class="serif text-3xl md:text-5xl font-bold mb-4" style="color: var(--deep);">
+                    从一颗种子到<br>一条<span class="big-number">百岁之约的路</span>
+                </h2>
             </div>
-            <div class="glass-card p-10 rounded-2xl">
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="flex items-start gap-3 mb-2">
-                        <span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold">第一阶段</span>
-                        <h3 class="text-lg font-bold text-gray-800">创意验证期</h3>
+
+            <div class="story-card p-10">
+                <div class="space-y-8">
+
+                    <div class="flex gap-5 fade-in">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center serif font-bold text-lg" style="background: linear-gradient(135deg, #FFF4D6 0%, #F5D67A 100%); color: #8B6914;">1</div>
+                        <div class="flex-1 pb-8" style="border-bottom: 1px dashed rgba(212,168,75,0.25);">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="serif font-bold text-xl" style="color: var(--deep);">创意验证期</h3>
+                                <span class="tag tag-gold" style="font-size: 10px;">已完成</span>
+                            </div>
+                            <p class="text-sm leading-relaxed" style="color: var(--text-light);">
+                                核心算法原型、星级评分体系、首批种子用户验证、产品理念打磨。
+                            </p>
+                        </div>
                     </div>
-                    <p class="text-gray-600 text-sm pl-1">完成核心算法原型，招募首批种子用户，验证产品市场匹配度</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="flex items-start gap-3 mb-2">
-                        <span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">第二阶段</span>
-                        <h3 class="text-lg font-bold text-gray-800">产品建设期</h3>
+
+                    <div class="flex gap-5 fade-in" data-delay="80">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center serif font-bold text-lg" style="background: linear-gradient(135deg, #E8F0DE 0%, #A8C88C 100%); color: #fff;">2</div>
+                        <div class="flex-1 pb-8" style="border-bottom: 1px dashed rgba(212,168,75,0.25);">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="serif font-bold text-xl" style="color: var(--deep);">产品建设期</h3>
+                                <span class="tag tag-green" style="font-size: 10px;">进行中</span>
+                            </div>
+                            <p class="text-sm leading-relaxed" style="color: var(--text-light);">
+                                iOS 与 Android 双端上线、接入主流智能手表数据（Apple Watch / 华为 / 小米）、完善健康档案与趋势分析。
+                            </p>
+                        </div>
                     </div>
-                    <p class="text-gray-600 text-sm pl-1">开发iOS和Android版本，接入主流智能手表，完善数据采集和分析能力</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="flex items-start gap-3 mb-2">
-                        <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">第三阶段</span>
-                        <h3 class="text-lg font-bold text-gray-800">生态扩展期</h3>
+
+                    <div class="flex gap-5 fade-in" data-delay="160">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center serif font-bold text-lg" style="background: linear-gradient(135deg, #FFE0D0 0%, #F5A88C 100%); color: #fff;">3</div>
+                        <div class="flex-1 pb-8" style="border-bottom: 1px dashed rgba(212,168,75,0.25);">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="serif font-bold text-xl" style="color: var(--deep);">生态扩展期</h3>
+                                <span class="tag" style="background: #F5EFE0; color: #8B6914; font-size: 10px;">规划中</span>
+                            </div>
+                            <p class="text-sm leading-relaxed" style="color: var(--text-light);">
+                                家庭健康圈（子女关注父母）、专业医生顾问接入、健康社区、更多设备生态打通。
+                            </p>
+                        </div>
                     </div>
-                    <p class="text-gray-600 text-sm pl-1">接入更多健康设备，引入专业医疗顾问，建立健康社区</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="flex items-start gap-3 mb-2">
-                        <span class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">第四阶段</span>
-                        <h3 class="text-lg font-bold text-gray-800">智能升级期</h3>
+
+                    <div class="flex gap-5 fade-in" data-delay="240">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center serif font-bold text-lg" style="background: linear-gradient(135deg, #E8D6F0 0%, #A88CC8 100%); color: #fff;">4</div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="serif font-bold text-xl" style="color: var(--deep);">智能升级期 · 长期愿景</h3>
+                            </div>
+                            <p class="text-sm leading-relaxed" style="color: var(--text-light);">
+                                引入大模型驱动的 AI 健康伙伴、更精准的个性化健康管理方案、与医疗服务深度融合。<br>
+                                让每一个人，都能活出超越百岁的生命质量。
+                            </p>
+                        </div>
                     </div>
-                    <p class="text-gray-600 text-sm pl-1">引入大模型AI健康助手，提供更智能的个性化健康管理方案</p>
-                </div>
-                <div class="timeline-item" style="padding-bottom: 0;">
-                    <div class="timeline-dot"></div>
-                    <div class="flex items-start gap-3 mb-2">
-                        <span class="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">长期愿景</span>
-                        <h3 class="text-lg font-bold text-gray-800">健康中国</h3>
-                    </div>
-                    <p class="text-gray-600 text-sm pl-1">让健康管理从被动治疗转向主动预防，助力健康中国2030战略</p>
+
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="cta" class="py-24 bg-gradient-to-br from-yellow-100 via-yellow-50 to-green-50">
-        <div class="max-w-7xl mx-auto px-6 text-center">
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">开始你的百岁之旅</h2>
-            <p class="text-gray-600 max-w-2xl mx-auto mb-10">加入10万+用户的健康管理行列，让你的每一滴汗水都有意义</p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-                <a href="#" class="glass-btn text-lg px-8 py-4">立即下载App</a>
-                <a href="#" class="px-8 py-4 border-2 border-gray-300 rounded-full text-gray-700 font-medium hover:border-yellow-400 hover:text-yellow-600 transition-all">
-                    预约体验
-                </a>
+    <!-- ============ CTA ============ -->
+    <section id="cta" class="py-24" style="background: linear-gradient(135deg, #FFFBF0 0%, #F5E6C8 50%, #E8F0DE 100%);">
+        <div class="max-w-3xl mx-auto px-6 text-center fade-in">
+            <h2 class="serif text-3xl md:text-5xl font-bold mb-6" style="color: var(--deep);">
+                你愿意和我们一起<br>书写<span class="big-number">你的百岁之约</span>吗？
+            </h2>
+            <p class="text-lg mb-10" style="color: var(--text-light);">
+                健康不是一次冲刺，而是一条长长的路。<br>每一天，你走的每一步，都算数。
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center mb-12">
+                <a href="app.html" class="gold-btn text-base">立即体验 ↗</a>
+                <a href="app.html" class="ghost-btn text-base">立即下载 App ↗</a>
             </div>
-            <div class="flex justify-center gap-8 flex-wrap">
+            <div class="flex justify-center gap-10 flex-wrap text-left">
                 <div class="text-center">
-                    <div class="text-3xl font-bold gold-text">10万+</div>
-                    <div class="text-gray-600">活跃用户</div>
+                    <div class="serif font-bold text-3xl big-number">5 星</div>
+                    <div class="text-sm" style="color: var(--text-light);">最高健康等级</div>
                 </div>
                 <div class="text-center">
-                    <div class="text-3xl font-bold text-green-600">85%</div>
-                    <div class="text-gray-600">健康行为转化率</div>
+                    <div class="serif font-bold text-3xl" style="color: var(--deep);">+0.5</div>
+                    <div class="text-sm" style="color: var(--text-light);">每 1.5 个月平均提升</div>
                 </div>
                 <div class="text-center">
-                    <div class="text-3xl font-bold text-blue-600">4.9</div>
-                    <div class="text-gray-600">应用商店评分</div>
+                    <div class="serif font-bold text-3xl" style="color: var(--green);">∞</div>
+                    <div class="text-sm" style="color: var(--text-light);">与百岁之约同行</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <footer class="py-12 bg-gray-800 text-white">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center">
-                        <i data-lucide="heart-pulse" class="w-6 h-6 text-white"></i>
-                    </div>
-                    <span class="text-xl font-bold">百岁之约</span>
+    <!-- ============ 底部 ============ -->
+    <footer class="py-10" style="background: #2C3E50;">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D4A84B 0%, #C09540 100%);">
+                    <i data-lucide="heart" class="w-4 h-4 text-white fill-current"></i>
                 </div>
-                <div class="flex gap-6">
-                    <a href="#" class="text-gray-400 hover:text-white transition-colors">关于我们</a>
-                    <a href="#" class="text-gray-400 hover:text-white transition-colors">隐私政策</a>
-                    <a href="#" class="text-gray-400 hover:text-white transition-colors">用户协议</a>
-                    <a href="#" class="text-gray-400 hover:text-white transition-colors">联系我们</a>
-                </div>
-                <div class="text-gray-400 text-sm">
-                    &copy; 2026 百岁之约. 陪伴每个人活出超越百岁的生命.
-                </div>
+                <span class="serif font-bold text-white">百岁之约</span>
+            </div>
+            <div class="text-sm" style="color: rgba(255,255,255,0.6);">
+                陪伴每个人活出超越百岁的生命 · 2026
             </div>
         </div>
     </footer>
 
+    <!-- ============ JS ============ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        // 初始化图标
         lucide.createIcons();
 
-        const menuBtn = document.getElementById('menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
+        // 交互滑块
+        const sleepSlider = document.getElementById('sleep-slider');
+        const stepsSlider = document.getElementById('steps-slider');
+        const hrSlider = document.getElementById('hr-slider');
+        const stressSlider = document.getElementById('stress-slider');
 
-        const sleepInput = document.getElementById('sleep-input');
-        const sleepValue = document.getElementById('sleep-value');
-        const exerciseInput = document.getElementById('exercise-input');
-        const exerciseValue = document.getElementById('exercise-value');
-        const heartInput = document.getElementById('heart-input');
-        const heartValue = document.getElementById('heart-value');
-        const stressInput = document.getElementById('stress-input');
-        const stressValue = document.getElementById('stress-value');
-        const lifeScore = document.getElementById('life-score');
-        const lifeBarFill = document.getElementById('life-bar-fill');
-        const dailyTip = document.getElementById('daily-tip');
+        const sleepVal = document.getElementById('sleep-val');
+        const stepsVal = document.getElementById('steps-val');
+        const hrVal = document.getElementById('hr-val');
+        const stressVal = document.getElementById('stress-val');
 
-        const tips = [
-            "今天的运动表现不错！如果今晚能在23点前入睡，你的健康寿命预计会增加0.3岁。",
-            "睡眠质量很棒！继续保持，这对你的心血管健康非常有益。",
-            "静息心率很理想，说明你的心脏功能状态良好。",
-            "压力水平偏高，建议今晚做10分钟冥想，帮助放松身心。",
-            "运动时间稍短，明天试试增加10分钟，你的生命分数会有明显提升。",
-            "各项指标都很均衡，继续保持健康的生活方式！",
-            "睡眠质量有待提高，建议减少睡前使用电子设备的时间。",
-            "运动和睡眠都很完美，你的健康寿命正在稳步增长！"
-        ];
+        const totalStarsText = document.getElementById('total-stars-text');
+        const totalStars = document.getElementById('total-stars');
+        const adviceText = document.getElementById('advice-text');
+        const adviceBox = document.getElementById('advice-box');
+        const trackStatus = document.getElementById('track-status');
+        const statusTag = document.getElementById('status-tag');
 
-        function updateLifeScore() {
-            const sleep = parseInt(sleepInput.value);
-            const exercise = parseInt(exerciseInput.value);
-            const heart = parseInt(heartInput.value);
-            const stress = parseInt(stressInput.value);
+        const userDot = document.getElementById('user-dot');
+        const userDotCore = document.getElementById('user-dot-core');
+        const userDotLabel = document.getElementById('user-dot-label');
+        const userDotSub = document.getElementById('user-dot-sub');
 
-            const baseScore = 80;
-            const sleepBonus = sleep * 0.08;
-            const exerciseBonus = exercise * 0.05;
-            const heartBonus = (100 - heart) * 0.1;
-            const stressPenalty = stress * 0.05;
-
-            let score = baseScore + sleepBonus + exerciseBonus + heartBonus - stressPenalty;
-            score = Math.max(60, Math.min(100, score));
-            
-            lifeScore.textContent = score.toFixed(1);
-            lifeBarFill.style.width = score + '%';
-
-            const randomTip = tips[Math.floor(Math.random() * tips.length)];
-            dailyTip.textContent = randomTip;
-        }
-
-        sleepInput.addEventListener('input', (e) => {
-            sleepValue.textContent = e.target.value;
-            updateLifeScore();
-        });
-
-        exerciseInput.addEventListener('input', (e) => {
-            exerciseValue.textContent = e.target.value;
-            updateLifeScore();
-        });
-
-        heartInput.addEventListener('input', (e) => {
-            heartValue.textContent = e.target.value;
-            updateLifeScore();
-        });
-
-        stressInput.addEventListener('input', (e) => {
-            stressValue.textContent = e.target.value;
-            updateLifeScore();
-        });
-
-        const ctx = document.getElementById('healthChart').getContext('2d');
-        const healthChart = new Chart(ctx, {
+        // 初始化雷达图
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        const radarChart = new Chart(radarCtx, {
             type: 'radar',
             data: {
-                labels: ['睡眠质量', '运动时长', '心血管健康', '压力管理', '饮食均衡'],
+                labels: ['睡眠', '运动', '心血管', '压力', '饮食'],
                 datasets: [{
-                    label: '当前状态',
-                    data: [70, 65, 75, 60, 72],
-                    backgroundColor: 'rgba(255, 215, 0, 0.2)',
-                    borderColor: 'rgba(255, 215, 0, 1)',
-                    borderWidth: 2,
-                    pointBackgroundColor: 'rgba(255, 215, 0, 1)',
+                    label: '你的评分',
+                    data: [85, 75, 82, 65, 80],
+                    fill: true,
+                    backgroundColor: 'rgba(212, 168, 75, 0.25)',
+                    borderColor: 'rgba(212, 168, 75, 1)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#D4A84B',
                     pointBorderColor: '#fff',
-                    pointHoverBackgroundColor: '#fff',
-                    pointHoverBorderColor: 'rgba(255, 215, 0, 1)'
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
                 }]
             },
             options: {
+                responsive: true,
+                maintainAspectRatio: false,
                 scales: {
                     r: {
                         beginAtZero: true,
                         max: 100,
+                        min: 0,
                         ticks: {
                             stepSize: 20,
-                            font: { family: "'Noto Sans SC', sans-serif" }
+                            display: false
                         },
                         pointLabels: {
-                            font: {
-                                family: "'Noto Sans SC', sans-serif",
-                                size: 12
-                            }
+                            font: { family: 'Noto Sans SC', size: 13, weight: '600' },
+                            color: '#3E4A5C'
+                        },
+                        grid: {
+                            color: 'rgba(212, 168, 75, 0.15)',
+                            lineWidth: 1
+                        },
+                        angleLines: {
+                            color: 'rgba(212, 168, 75, 0.2)',
+                            lineWidth: 1
                         }
                     }
                 },
-                plugins: {
-                    legend: { display: false }
-                }
+                plugins: { legend: { display: false } }
             }
         });
 
+        // 渲染大星星（等级展示）
+        function renderBigStars(count) {
+            totalStars.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const span = document.createElement('span');
+                span.className = 'star';
+                const filled = i <= count;
+                span.innerHTML = `<svg viewBox="0 0 24 24" style="width:40px;height:40px;">
+                    <polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"
+                             fill="${filled ? '#D4A84B' : 'none'}"
+                             stroke="${filled ? '#D4A84B' : '#E0DCC8'}"
+                             stroke-width="1.5"/>
+                </svg>`;
+                totalStars.appendChild(span);
+            }
+        }
+
+        // 主计算函数：根据四个参数计算五星评分
+        function computeScore() {
+            const sleep = parseFloat(sleepSlider.value);      // 3-10
+            const steps = parseFloat(stepsSlider.value);      // 1000-15000
+            const hr = parseFloat(hrSlider.value);            // 50-100
+            const stress = parseFloat(stressSlider.value);    // 1-10
+
+            // 各维度 0-100 分（简化版健康模型）
+            const sleepScore = Math.min(100, Math.max(0,
+                sleep <= 7 ? ((sleep - 4) / 4) * 100 : (1 - (sleep - 8) / 2) * 100
+            ));
+            const stepsScore = Math.min(100, (steps / 10000) * 100);
+            const hrScore = Math.min(100, Math.max(0,
+                hr <= 70 ? (1 - (70 - hr) / 30) * 80 + 20 : (1 - (hr - 70) / 30) * 100
+            ));
+            const stressScore = (1 - (stress - 1) / 9) * 100;
+            const dietScore = 80; // 默认 80
+
+            const scores = [sleepScore, stepsScore, hrScore, stressScore, dietScore];
+
+            // 综合评分 -> 映射到 1-5 星
+            const avg = scores.reduce((a, b) => a + b, 0) / 5;
+            let stars = 1;
+            if (avg >= 90) stars = 5;
+            else if (avg >= 75) stars = 4;
+            else if (avg >= 60) stars = 3;
+            else if (avg >= 40) stars = 2;
+            else stars = 1;
+
+            return { scores, avg, stars, sleep, steps, hr, stress };
+        }
+
+        // 更新 UI
+        function updateUI() {
+            const { scores, avg, stars, sleep, steps, hr, stress } = computeScore();
+
+            sleepVal.textContent = sleep.toFixed(1);
+            stepsVal.textContent = Math.round(steps).toLocaleString();
+            hrVal.textContent = Math.round(hr);
+            stressVal.textContent = stress;
+
+            totalStarsText.textContent = `${stars} 星 / 5 星`;
+            renderBigStars(stars);
+
+            // 更新轨道文案和标签
+            let status = '';
+            let tagText = '';
+            let advice = '';
+            let dotY = 165;  // 用户点 Y 坐标（越往上越好）
+            let dotX = 250;
+            let dotColor = '#5E8C3C';
+            let tagClass = 'tag-green';
+
+            if (stars === 5) {
+                status = '完美维持在百岁之约曲线上';
+                tagText = '✨ 卓越';
+                advice = '你稳定维持着高标准的健康生活。继续保持，你已经在百岁之约曲线上稳定前行。';
+                dotY = 130;
+                dotColor = '#D4A84B';
+                tagClass = 'tag-gold';
+            } else if (stars === 4) {
+                status = '走在百岁之约的路上';
+                tagText = '轨道正常';
+                advice = '你的整体状态良好，稳定在 4 星轨道上。保持目前的睡眠和运动习惯，如果能把压力再降低一点，就有机会冲击 5 星了。';
+                dotY = 160;
+                dotColor = '#5E8C3C';
+                tagClass = 'tag-green';
+            } else if (stars === 3) {
+                status = '略有偏离，但仍有机会';
+                tagText = '轻度偏离';
+                advice = '最近生活状态有些波动，评分来到了 3 星。试着多睡一会儿，或每天多走 2000 步，就能重新回到轨道上。';
+                dotY = 185;
+                dotColor = '#C09540';
+                tagClass = 'tag-gold';
+            } else if (stars === 2) {
+                status = '需要关注，偏离较大';
+                tagText = '⚠ 偏离';
+                advice = '当前生活方式需要调整——睡眠不足、运动过少或压力偏高，已经让你明显偏离了健康轨道。从小处开始调整，每晚多睡 30 分钟就是好的开始。';
+                dotY = 210;
+                dotColor = '#C0392B';
+                tagClass = 'tag';
+            } else {
+                status = '明显偏离轨道';
+                tagText = '⚠⚠ 严重偏离';
+                advice = '健康数据显示你明显偏离了理想轨道。建议从最基础的睡眠和运动开始，必要时咨询专业医生。百岁之约，每一天都是新起点。';
+                dotY = 235;
+                dotColor = '#C0392B';
+                tagClass = 'tag';
+            }
+
+            // 限制点在可视区域
+            dotX = 150 + (stars / 5) * 280;
+            dotY = Math.max(110, Math.min(245, dotY));
+
+            trackStatus.textContent = status;
+
+            statusTag.textContent = tagText;
+            statusTag.className = 'tag ' + tagClass;
+
+            if (tagClass === 'tag') {
+                statusTag.style.background = '#F5D0C0';
+                statusTag.style.color = '#8B4A2A';
+            } else if (tagClass === 'tag-gold') {
+                statusTag.style.background = '#FFF4D6';
+                statusTag.style.color = '#8B6914';
+            } else if (tagClass === 'tag-green') {
+                statusTag.style.background = '#E8F0DE';
+                statusTag.style.color = '#4A6B2A';
+            }
+
+            adviceText.textContent = advice;
+
+            // 更新用户点位置
+            userDot.setAttribute('cx', dotX);
+            userDot.setAttribute('cy', dotY);
+            userDotCore.setAttribute('cx', dotX);
+            userDotCore.setAttribute('cy', dotY);
+            userDotCore.setAttribute('fill', dotColor);
+            userDot.setAttribute('fill', dotColor);
+            userDotLabel.setAttribute('x', dotX + 12);
+            userDotLabel.setAttribute('x', dotX + 12);
+            userDotLabel.setAttribute('y', dotY - 5);
+            userDotSub.setAttribute('x', dotX + 12);
+            userDotSub.setAttribute('y', dotY + 12);
+            userDotLabel.setAttribute('fill', dotColor === '#C0392B' ? '#8B4A2A' : dotColor === '#C09540' ? '#8B6914' : '#4A6B2A');
+            userDotSub.textContent = `${stars} 星 · ${status}`;
+
+            // 更新建议框颜色
+            if (stars >= 4) {
+                adviceBox.style.background = '#FFF4D6';
+            } else if (stars === 3) {
+                adviceBox.style.background = '#FFF4D6';
+            } else {
+                adviceBox.style.background = '#F5D0C0';
+            }
+
+            // 更新雷达图
+            radarChart.data.datasets[0].data = scores;
+            radarChart.data.datasets[0].backgroundColor = dotColor === '#C0392B'
+                ? 'rgba(192, 57, 43, 0.2)'
+                : dotColor === '#D4A84B'
+                ? 'rgba(212, 168, 75, 0.25)'
+                : 'rgba(94, 140, 60, 0.25)';
+            radarChart.data.datasets[0].borderColor = dotColor;
+            radarChart.data.datasets[0].pointBackgroundColor = dotColor;
+            radarChart.update();
+        }
+
+        // 绑定滑块事件
+        [sleepSlider, stepsSlider, hrSlider, stressSlider].forEach(slider => {
+            slider.addEventListener('input', updateUI);
+        });
+
+        // 首次渲染
+        updateUI();
+
+        // 滚动入场动画
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    // 若包含故事曲线，触发路径动画
+                    const userCurve = entry.target.querySelector('#user-curve');
+                    if (userCurve) {
+                        userCurve.style.strokeDashoffset = '0';
+                    }
+                    // 触发成长填充
+                    const growthFill = entry.target.querySelector('#growth-fill');
+                    if (growthFill) {
+                        setTimeout(() => { growthFill.style.width = '75%'; }, 300);
+                    }
                 }
             });
-        }, { threshold: 0.1 });
+        }, { threshold: 0.15 });
 
         document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.9s ease, transform 0.9s ease';
             observer.observe(el);
         });
 
+        // 平滑滚动
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
-                e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
                 if (target) {
-                    target.scrollIntoView({ behavior: 'smooth' });
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
         });
     </script>
+
 </body>
 </html>
