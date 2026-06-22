@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>百岁之约 · App 体验</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans SC", "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 页面容器 - 居中的手机框 */
+        .stage {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1c1c1e 0%, #000 100%);
+            padding: 40px 20px 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .stage-header {
+            text-align: center;
+            max-width: 480px;
+        }
+
+        .stage-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stage-header p {
+            font-size: 14px;
+            color: #8e8e93;
+            line-height: 1.5;
+        }
+
+        /* iPhone 外壳 */
+        .iphone {
+            width: 390px;
+            height: 844px;
+            background: #000;
+            border-radius: 55px;
+            padding: 12px;
+            box-shadow:
+                0 0 0 2px #2c2c2e,
+                inset 0 0 1px 1px #3a3a3c,
+                0 30px 80px -10px rgba(0, 0, 0, 0.7),
+                0 50px 150px -20px rgba(250, 42, 85, 0.15);
+            position: relative;
+        }
+
+        .iphone-screen {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: 44px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 灵动岛 / 刘海 */
+        .dynamic-island {
+            position: absolute;
+            top: 11px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 35px;
+            background: #000;
+            border-radius: 20px;
+            z-index: 100;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            padding: 16px 32px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            height: 54px;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .battery-icon {
+            width: 26px;
+            height: 12px;
+            border: 1.5px solid rgba(255,255,255,0.8);
+            border-radius: 3px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .battery-icon::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 3px;
+            width: 2px;
+            height: 4px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 0 1px 1px 0;
+        }
+
+        .battery-fill {
+            width: 80%;
+            height: 100%;
+            background: #fff;
+            border-radius: 1px;
+        }
+
+        /* 内容区 */
+        .content {
+            height: calc(100% - 54px - 90px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 8px 20px 40px;
+        }
+
+        .content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Tab 页面切换 */
+        .tab-page {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .tab-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 摘要 Tab 样式 --- */
+
+        .greeting {
+            margin: 8px 0 20px;
+        }
+
+        .greeting h2 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
+            line-height: 1.1;
+        }
+
+        .greeting .date {
+            font-size: 15px;
+            color: #8e8e93;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 0 10px;
+        }
+
+        .section-title h3 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .section-title .see-all {
+            color: #ff375f;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            color: #8e8e93;
+            margin-bottom: 14px;
+            margin-top: -4px;
+            line-height: 1.4;
+        }
+
+        /* 健康卡片网格（2 列） */
+        .health-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .health-card {
+            background: #1c1c1e;
+            border-radius: 16px;
+            padding: 14px;
+            position: relative;
+            overflow: hidden;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .health-card:active {
+            transform: scale(0.97);
+        }
+
+        .hc-icon {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #c7c7cc;
+            font-weight: 500;
+        }
+
+        .hc-icon-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .hc-value {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #fff;
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .hc-unit {
+            font-size: 12px;
+            color: #8e8e93;
+            font-weight: 500;
+            margin-top: 2px;
+            margin-left: 2px;
+        }
+
+        .hc-value-row {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .hc-chart {
+            position: absolute;
+            bottom: 8px;
+            left: 12px;
+            right: 12px;
+            height: 36px;
+            opacity: 0.9;
+        }
+
+        .hc-subtext {
+            font-size: 11px;
+            color: #8e8e93;
+            margin-top: auto;
+            padding-top: 6px;
+            font-weight: 500;
+        }
+
+        .hc-subtext .up {
+            color: #30d158;
+        }
+
+        .hc-subtext .down {
+            color: #ff9f0a;
+        }
+
+        /* 大卡片 - 百岁之约曲线（摘要里的特色卡） */
+        .feature-card {
+            background: linear-gradient(135deg, #1c1c1e 0%, #2c1b22 100%);
+            border: 1px solid rgba(255, 55, 95, 0.15);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 55, 95, 0.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .feature-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .feature-title {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .feature-badge {
+            background: rgba(255, 55, 95, 0.2);
+            color: #ff6b8a;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .feature-curve {
+            position: relative;
+            height: 120px;
+            margin: 0 -4px;
+        }
+
+        .feature-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .feature-info-block {
+            flex: 1;
+        }
+
+        .feature-info-label {
+            font-size: 11px;
+            color: #8e8e93;
+            margin-bottom: 3px;
+            font-weight: 500;
+        }
+
+        .feature-info-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .feature-info-value.good {
+            color: #30d158;
+        }
+
+        /* 五星评星展示 */
+        .stars-inline {
+            display: inline-flex;
+            gap: 1px;
+            margin-top: 4px;
+        }
+
+        .stars-inline svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        /* 分类列表（摘要下部） */
+        .category-list {
+            background: #1c1c1e;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 0.5px solid rgba(255,255,255,0.06);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .category-item:last-child {
+            border-bottom: none;
+        }
+
+        .category-item:active {
+            background: rgba(255,255,255,0.04);
+        }
+
+        .cat-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .cat-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        .cat-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cat-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .cat-subtitle {
+            font-size: 13px;
+            color: #8e8e93;
+            margin-top: 2px;
+        }
+
+        .cat-arrow {
+            color: #48484a;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+
+        .cat-value {
+            font-size: 15px;
+            color: #8e8e93;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
+        /* --- 共享 Tab 样式 --- */
+
+        .share-hero {
+            background: linear-gradient(135deg, #1f1a24 0%, #1c1c1e 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .share-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(88, 86, 214, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .share-hero-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            position: relative;
+        }
+
+        .share-hero-sub {
+            font-size: 13px;
+            color: #8e8e93;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .share-avatars {
+            display: flex;
+            margin-top: 16px;
+            position: relative;
+        }
+
+        .share-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid #1c1c1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            margin-left: -12px;
+            position: relative;
+        }
+
+        .share-avatar:first-child {
+            margin-left: 0;
+            z-index: 3;
+        }
+
+        .share-avatar:nth-child(2) { z-index: 2; }
+        .share-avatar:nth-child(3) { z-index: 1; }
+
+        .share-avatar.purple { background: linear-gradient(135deg, #5856d6, #7b7ce0); }
+        .share-avatar.orange { background: linear-gradient(135deg, #ff9f0a, #ffb340); }
+        .share-avatar.blue { background: linear-gradient(135deg, #0a84ff, #5ac8fa); }
+        .share-avatar.pink { background: linear-gradient(135deg, #ff375f, #ff7a90); }
+
+        .share-section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #8e8e93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 20px 4px 10px;
+        }
+
+        /* 共享的人列表 */
+        .share-person {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background: #1c1c1e;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .share-person:active {
+            background: #2c2c2e;
+        }
+
+        .sp-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .sp-main { flex: 1; min-width: 0; }
+
+        .sp-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .sp-status {
+            font-size: 13px;
+            color: #8e8e93;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sp-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .sp-status-dot.on { background: #30d158; }
+        .sp-status-dot.warn { background: #ff9f0a; }
+        .sp-status-dot.alert { background: #ff453a; }
+
+        .sp-arrow {
+            color: #48484a;
+            font-size: 14px;
+        }
+
+        /* 共享项目小徽章 */
+        .share-items {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .share-item-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 100px;
+            font-weight: 500;
+            background: rgba(255,255,255,0.08);
+            color: #c7c7cc;
+        }
+
+        /* 健康通知列表 */
+        .notification {
+            background: #1c1c1e;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 12px;
+            position: relative;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .notif-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .notif-icon svg {
+            width: 17px;
+            height: 17px;
+            fill: #fff;
+        }
+
+        .notif-content {
+            flex: 1;
+        }
+
+        .notif-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .notif-body {
+            font-size: 13px;
+            color: #c7c7cc;
+            line-height: 1.35;
+        }
+
+        .notif-time {
+            font-size: 11px;
+            color: #8e8e93;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* 不同颜色的强调 */
+        .accent-red { color: #ff375f; }
+        .accent-pink { color: #fa2a55; }
+        .accent-orange { color: #ff9f0a; }
+        .accent-green { color: #30d158; }
+        .accent-blue { color: #0a84ff; }
+        .accent-purple { color: #5e5ce6; }
+        .accent-teal { color: #64d2ff; }
+        .accent-yellow { color: #ffd60a; }
+
+        .bg-red { background: #ff375f; }
+        .bg-pink { background: #fa2a55; }
+        .bg-orange { background: #ff9f0a; }
+        .bg-green { background: #30d158; }
+        .bg-blue { background: #0a84ff; }
+        .bg-purple { background: #5e5ce6; }
+        .bg-teal { background: #64d2ff; }
+        .bg-yellow { background: #ffd60a; }
+
+        /* 底部 Tab Bar */
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 90px;
+            background: rgba(28, 28, 30, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 0.5px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 8px;
+            z-index: 50;
+        }
+
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 6px 0;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .tab-item svg {
+            width: 26px;
+            height: 26px;
+            stroke: #8e8e93;
+            stroke-width: 1.8;
+            fill: none;
+            transition: all 0.2s ease;
+        }
+
+        .tab-item.active svg {
+            stroke: #ff375f;
+            fill: rgba(255, 55, 95, 0.15);
+        }
+
+        .tab-label {
+            font-size: 10px;
+            color: #8e8e93;
+            font-weight: 500;
+        }
+
+        .tab-item.active .tab-label {
+            color: #ff375f;
+        }
+
+        /* Home indicator */
+        .home-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background: rgba(255,255,255,0.85);
+            border-radius: 3px;
+            z-index: 60;
+        }
+
+        /* Chart.js 的画布需要尺寸 */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 提示卡片（共享里的"百岁之约"说明） */
+        .share-tip {
+            background: linear-gradient(135deg, #2a1f1a 0%, #1c1c1e 100%);
+            border: 1px solid rgba(255, 159, 10, 0.2);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-top: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .share-tip-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 159, 10, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #ff9f0a;
+            font-size: 14px;
+        }
+
+        .share-tip-text {
+            font-size: 12.5px;
+            color: #d1d1d6;
+            line-height: 1.45;
+        }
+
+        .share-tip-text strong {
+            color: #ffd60a;
+            font-weight: 600;
+        }
+
+        /* 动画 - 心跳效果 */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 1.6s ease-in-out infinite;
+        }
+
+        /* 响应式 - 小屏幕时让手机更小一点 */
+        @media (max-width: 430px) {
+            .stage {
+                padding: 20px 10px 60px;
+            }
+            .iphone {
+                width: 360px;
+                height: 780px;
+            }
+        }
+
+        /* 操作按钮（桌面浏览器提示） */
+        .desktop-hint {
+            text-align: center;
+            color: #636366;
+            font-size: 12px;
+            max-width: 380px;
+            line-height: 1.6;
+        }
+
+        .desktop-hint strong {
+            color: #8e8e93;
+        }
+
+        /* ============ 沉浸式时刻页面通用样式 ============ */
+        .moment-card:active {
+            transform: scale(0.98);
+            background: #252527;
+        }
+
+        .moment-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        .moment-modal.active {
+            display: block;
+            animation: modalFadeIn .4s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .moment-close {
+            position: absolute;
+            top: 54px;
+            right: 20px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            font-size: 20px;
+            font-weight: 300;
+        }
+
+        /* ===== 1. 清晨唤醒 Morning ===== */
+        .moment-morning {
+            background: linear-gradient(180deg, #1a0d2e 0%, #3d1f4a 40%, #ff9f0a 100%);
+        }
+
+        .moment-morning-sun {
+            position: absolute;
+            bottom: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd60a 0%, #ff9f0a 50%, rgba(255,55,95,0.4) 80%, transparent 100%);
+            filter: blur(2px);
+            pointer-events: none;
+        }
+
+        .moment-morning-sunrise {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at 50% 40%, rgba(255,159,10,0.4) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .moment-morning-content {
+            position: relative;
+            height: 100%;
+            padding: 90px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            z-index: 2;
+            overflow-y: auto;
+        }
+
+        .moment-morning-greeting {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .moment-morning-time {
+            font-size: 54px;
+            font-weight: 300;
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 40px;
+        }
+
+        .moment-morning-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 22px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .moment-morning-card-title {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .moment-morning-sleep-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .moment-morning-sleep-label {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .moment-morning-sleep-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .moment-morning-sleep-big {
+            font-size: 44px;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            margin-top: 6px;
+        }
+
+        .moment-morning-sleep-big span {
+            font-size: 18px;
+            opacity: 0.7;
+            margin-left: 4px;
+        }
+
+        .moment-morning-hint {
+            padding: 20px 4px 4px;
+            font-size: 14px;
+            line-height: 1.5;
+            opacity: 0.95;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .moment-morning-hint-line {
+            margin-bottom: 10px;
+        }
+
+        .moment-morning-btn {
+            background: #fff;
+            color: #1a0d2e;
+            padding: 18px;
+            text-align: center;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* ===== 2. 运动激励 Exercise ===== */
+        .moment-exercise {
+            background: linear-gradient(180deg, #0a2e1a 0%, #0f4d2b 50%, #1a7c4a 100%);
+        }
+
+        .moment-exercise-content {
+            position: relative;
+            height: 100%;
+            padding: 90px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            z-index: 2;
+            overflow-y: auto;
+        }
+
+        .moment-exercise-bigtitle {
+            font-size: 44px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #fff 0%, #b8ffd4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+            letter-spacing: -1px;
+        }
+
+        .moment-exercise-subtitle {
+            font-size: 15px;
+            opacity: 0.8;
+            margin-bottom: 36px;
+        }
+
+        .moment-exercise-badge {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd60a 0%, #ff9f0a 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(255,159,10,0.4), 0 0 0 8px rgba(255,255,255,0.1) inset;
+            animation: badgeBounce 1s cubic-bezier(.17,.89,.32,1.49);
+        }
+
+        @keyframes badgeBounce {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .moment-exercise-badge-svg {
+            width: 90px;
+            height: 90px;
+        }
+
+        .moment-exercise-badge-ring {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255,255,255,0.3);
+            animation: ringSpin 8s linear infinite;
+        }
+
+        @keyframes ringSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .moment-exercise-stats {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .moment-exercise-stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .moment-exercise-stat-row:not(:last-child) {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .moment-exercise-stat-label {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .moment-exercise-stat-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #b8ffd4;
+        }
+
+        .moment-exercise-confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 14px;
+            top: -20px;
+            opacity: 0;
+            border-radius: 2px;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(900px) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== 3. 轻度预警 Warning ===== */
+        .moment-warning {
+            background: linear-gradient(180deg, #2a1a0a 0%, #1a1a2e 100%);
+        }
+
+        .moment-warning-content {
+            position: relative;
+            height: 100%;
+            padding: 90px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            z-index: 2;
+            overflow-y: auto;
+        }
+
+        .moment-warning-top {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .moment-warning-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #ffd6a5;
+        }
+
+        .moment-warning-desc {
+            font-size: 14px;
+            opacity: 0.7;
+            line-height: 1.5;
+            max-width: 300px;
+        }
+
+        .moment-warning-hr-card {
+            background: rgba(255,159,10,0.12);
+            border: 1px solid rgba(255,159,10,0.2);
+            border-radius: 18px;
+            padding: 16px 24px;
+            margin-bottom: 30px;
+        }
+
+        .moment-warning-hr-row {
+            display: flex;
+            gap: 30px;
+        }
+
+        .moment-warning-hr-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .moment-warning-hr-value {
+            font-size: 22px;
+            font-weight: 600;
+            color: #ffb340;
+        }
+
+        .moment-warning-hr-label {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 2px;
+        }
+
+        .moment-warning-breath {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 10px 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .moment-warning-breath-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(100,210,255,0.15) 0%, rgba(94,92,230,0.1) 100%);
+            border: 2px solid rgba(100,210,255,0.3);
+        }
+
+        .moment-warning-breath-inner {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #64d2ff 0%, #5e5ce6 100%);
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            box-shadow: 0 0 40px rgba(100,210,255,0.5);
+        }
+
+        .moment-warning-breath.phase-inhale .moment-warning-breath-outer,
+        .moment-warning-breath.phase-inhale .moment-warning-breath-inner {
+            animation: breathInhale 4s ease-in-out forwards;
+        }
+
+        .moment-warning-breath.phase-exhale .moment-warning-breath-outer,
+        .moment-warning-breath.phase-exhale .moment-warning-breath-inner {
+            animation: breathExhale 6s ease-in-out forwards;
+        }
+
+        @keyframes breathInhale {
+            from { transform: scale(0.7); }
+            to { transform: scale(1.15); }
+        }
+
+        @keyframes breathExhale {
+            from { transform: scale(1.15); }
+            to { transform: scale(0.7); }
+        }
+
+        .moment-warning-breath-text {
+            position: relative;
+            z-index: 2;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .moment-warning-counter {
+            font-size: 13px;
+            opacity: 0.6;
+            margin-top: 6px;
+        }
+
+        .moment-warning-tip {
+            padding: 18px;
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.75;
+            line-height: 1.6;
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .moment-warning-btn {
+            background: rgba(100,210,255,0.2);
+            border: 1px solid rgba(100,210,255,0.4);
+            color: #fff;
+            padding: 18px;
+            text-align: center;
+            border-radius: 100px;
+            font-weight: 500;
+            font-size: 15px;
+            width: 100%;
+        }
+
+        /* ===== 4. 睡前回顾 Night ===== */
+        .moment-night {
+            background: linear-gradient(180deg, #0a0d2e 0%, #1a1a3e 50%, #2a1f4a 100%);
+        }
+
+        .moment-night-stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #fff;
+            border-radius: 50%;
+            animation: starTwinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        .moment-night-moon {
+            position: absolute;
+            top: 110px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #f0e6d3 60%, #c9b896 100%);
+            box-shadow: 0 0 40px rgba(255,255,255,0.4), 0 0 80px rgba(100,150,255,0.2);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .moment-night-content {
+            position: relative;
+            height: 100%;
+            padding: 90px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            z-index: 2;
+            overflow-y: auto;
+        }
+
+        .moment-night-content::-webkit-scrollbar { display: none; }
+
+        .moment-night-greeting {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+
+        .moment-night-title {
+            font-size: 34px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .moment-night-summary {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .moment-night-summary-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #30d158 0%, #5e5ce6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 22px;
+        }
+
+        .moment-night-summary-text {
+            flex: 1;
+        }
+
+        .moment-night-summary-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .moment-night-summary-desc {
+            font-size: 13px;
+            opacity: 0.75;
+            line-height: 1.4;
+        }
+
+        .moment-night-section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.5;
+            margin: 14px 4px 8px;
+            font-weight: 600;
+        }
+
+        .moment-night-good {
+            background: rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .moment-night-good-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(48,209,88,0.2);
+            color: #30d158;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .moment-night-good-text {
+            flex: 1;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .moment-night-tomorrow-card {
+            background: linear-gradient(135deg, rgba(94,92,230,0.15) 0%, rgba(100,210,255,0.1) 100%);
+            border: 1px solid rgba(94,92,230,0.2);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .moment-night-tomorrow-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(100,210,255,0.3);
+            color: #64d2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .moment-night-tomorrow-text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .moment-night-tomorrow-text strong {
+            display: block;
+            color: #b8c6ff;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .moment-night-tomorrow-text span {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .moment-night-btn {
+            background: linear-gradient(135deg, #5e5ce6 0%, #64d2ff 100%);
+            color: #fff;
+            padding: 18px;
+            text-align: center;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 18px;
+            box-shadow: 0 10px 30px -5px rgba(94,92,230,0.4);
+        }
+
+        .moment-night-goodnight {
+            text-align: center;
+            padding: 12px;
+            font-size: 12px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stage">
+        <div class="stage-header">
+            <h1>百岁之约 · App 体验</h1>
+            <p>模仿苹果健康的设计语言，支持「摘要」和「共享」两个核心 Tab。点击底部 Tab Bar 切换体验。</p>
+        </div>
+
+        <div class="iphone">
+            <div class="iphone-screen">
+                <div class="dynamic-island"></div>
+
+                <!-- 状态栏 -->
+                <div class="status-bar">
+                    <span>9:41</span>
+                    <div class="status-right">
+                        <span>●●●</span>
+                        <div class="battery-icon"><div class="battery-fill"></div></div>
+                    </div>
+                </div>
+
+                <!-- 内容区 -->
+                <div class="content" id="content-scroll">
+
+                    <!-- ============ 摘要 Tab ============ -->
+                    <div class="tab-page active" id="tab-summary">
+                        <div class="greeting">
+                            <h2>摘要</h2>
+                            <div class="date">2026年6月21日 · 星期日</div>
+                        </div>
+
+                        <!-- 百岁之约曲线（特色卡） -->
+                        <div class="feature-card">
+                            <div class="feature-header">
+                                <div>
+                                    <div class="feature-title">百岁之约曲线</div>
+                                    <div style="font-size: 12px; color: #8e8e93; margin-top: 2px;">你是否走在高标准健康生活的路上</div>
+                                </div>
+                                <span class="feature-badge pulse-glow">4 星</span>
+                            </div>
+
+                            <div class="feature-curve">
+                                <canvas id="featureCurveChart"></canvas>
+                            </div>
+
+                            <div class="feature-info">
+                                <div class="feature-info-block">
+                                    <div class="feature-info-label">本周状态</div>
+                                    <div class="feature-info-value good">稳定在轨道</div>
+                                </div>
+                                <div class="feature-info-block" style="text-align: center;">
+                                    <div class="feature-info-label">本月提升</div>
+                                    <div class="feature-info-value good">+0.5 星</div>
+                                </div>
+                                <div class="feature-info-block" style="text-align: right;">
+                                    <div class="feature-info-label">今日建议</div>
+                                    <div class="feature-info-value" style="font-size: 13px; color: #ffd60a;">再走 2000 步<br>可守住 4 星</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 今日时刻 -->
+                        <div class="section-title" style="margin-top: 28px;">
+                            <h3>今日时刻</h3>
+                            <span style="font-size: 13px; color: #8e8e93; font-weight: 500;">每天 4 次温暖陪伴</span>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px;">
+
+                            <!-- 清晨唤醒 -->
+                            <div class="moment-card" data-moment="morning" style="background: #1c1c1e; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border-left: 3px solid #5e5ce6; position: relative; cursor: pointer; transition: transform .15s ease, background .15s ease;">
+                                <div style="display: flex; flex-direction: column; align-items: center; min-width: 38px;">
+                                    <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(94,92,230,0.2); display: flex; align-items: center; justify-content: center;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e5ce6" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+                                    </div>
+                                    <div style="font-size: 10px; color: #8e8e93; margin-top: 4px; font-weight: 500;">07:30</div>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                        <span style="font-size: 13px; font-weight: 600; color: #fff;">清晨唤醒</span>
+                                        <span style="font-size: 10px; background: rgba(94,92,230,0.2); color: #8e8ce0; padding: 2px 7px; border-radius: 100px; font-weight: 500;">已完成 ✓</span>
+                                    </div>
+                                    <div style="font-size: 13px; color: #c7c7cc; line-height: 1.4;">"昨晚你睡了 7 小时 18 分，很棒。今天试着走 8,000 步，能稳稳守住 4 星。"</div>
+                                </div>
+                            </div>
+
+                            <!-- 运动激励 -->
+                            <div class="moment-card" data-moment="exercise" style="background: #1c1c1e; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border-left: 3px solid #30d158; position: relative; cursor: pointer; transition: transform .15s ease, background .15s ease;">
+                                <div style="display: flex; flex-direction: column; align-items: center; min-width: 38px;">
+                                    <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(48,209,88,0.2); display: flex; align-items: center; justify-content: center;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30d158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l3-3 3 3 4-4 3 3 3-3 3 3"/></svg>
+                                    </div>
+                                    <div style="font-size: 10px; color: #8e8e93; margin-top: 4px; font-weight: 500;">14:00</div>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                        <span style="font-size: 13px; font-weight: 600; color: #fff;">运动激励</span>
+                                        <span style="font-size: 10px; background: rgba(48,209,88,0.2); color: #30d158; padding: 2px 7px; border-radius: 100px; font-weight: 500;">进行中 ●</span>
+                                    </div>
+                                    <div style="font-size: 13px; color: #c7c7cc; line-height: 1.4;">"你今天已经走了 6,500 步！再走 1,500 步（约 15 分钟），今天的运动就满 4 星了。"</div>
+                                    <div style="margin-top: 8px; background: rgba(48,209,88,0.12); border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;">
+                                        <div style="flex: 1; height: 5px; background: rgba(48,209,88,0.2); border-radius: 3px; overflow: hidden;">
+                                            <div style="width: 65%; height: 100%; background: #30d158; border-radius: 3px;"></div>
+                                        </div>
+                                        <span style="font-size: 11px; color: #30d158; font-weight: 600;">65%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 轻度预警 -->
+                            <div class="moment-card" data-moment="warning" style="background: #1c1c1e; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border-left: 3px solid #ff9f0a; position: relative; cursor: pointer; transition: transform .15s ease, background .15s ease;">
+                                <div style="display: flex; flex-direction: column; align-items: center; min-width: 38px;">
+                                    <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(255,159,10,0.18); display: flex; align-items: center; justify-content: center;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                    </div>
+                                    <div style="font-size: 10px; color: #8e8e93; margin-top: 4px; font-weight: 500;">18:00</div>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                        <span style="font-size: 13px; font-weight: 600; color: #fff;">轻度预警</span>
+                                        <span style="font-size: 10px; background: rgba(255,159,10,0.18); color: #ff9f0a; padding: 2px 7px; border-radius: 100px; font-weight: 500;">今日触发</span>
+                                    </div>
+                                    <div style="font-size: 13px; color: #c7c7cc; line-height: 1.4;">"今天静息心率平均 76 次/分，比平时稍高。晚点试试 10 分钟深呼吸放松，明天会更容易回到轨道。"</div>
+                                </div>
+                            </div>
+
+                            <!-- 睡前回顾 -->
+                            <div class="moment-card" data-moment="night" style="background: #1c1c1e; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border-left: 3px solid #64d2ff; position: relative; cursor: pointer; transition: transform .15s ease, background .15s ease;">
+                                <div style="display: flex; flex-direction: column; align-items: center; min-width: 38px;">
+                                    <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(100,210,255,0.15); display: flex; align-items: center; justify-content: center;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64d2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                    </div>
+                                    <div style="font-size: 10px; color: #8e8e93; margin-top: 4px; font-weight: 500;">22:00</div>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                        <span style="font-size: 13px; font-weight: 600; color: #fff;">睡前回顾</span>
+                                        <span style="font-size: 10px; background: rgba(100,210,255,0.15); color: #64d2ff; padding: 2px 7px; border-radius: 100px; font-weight: 500;">待触发 ○</span>
+                                    </div>
+                                    <div style="font-size: 13px; color: #c7c7cc; line-height: 1.4;">"今天你稳定在 4 星轨道上。辛苦了，好好睡一觉吧——明早，我们继续。"</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="section-title">
+                            <h3>我的收藏</h3>
+                        </div>
+
+                        <!-- 健康数据卡片 2x2 网格 -->
+                        <div class="health-grid">
+
+                            <!-- 步数 -->
+                            <div class="health-card">
+                                <div class="hc-icon">
+                                    <span class="hc-icon-dot" style="background: #ff375f;"></span>
+                                    步数
+                                </div>
+                                <div class="hc-value-row">
+                                    <div class="hc-value">8,427</div>
+                                    <span class="hc-unit">步</span>
+                                </div>
+                                <div class="hc-chart">
+                                    <canvas data-spark="steps"></canvas>
+                                </div>
+                                <div class="hc-subtext">日均目标 10,000 步</div>
+                            </div>
+
+                            <!-- 心率 -->
+                            <div class="health-card">
+                                <div class="hc-icon">
+                                    <span class="hc-icon-dot" style="background: #fa2a55;"></span>
+                                    心率
+                                </div>
+                                <div class="hc-value-row">
+                                    <div class="hc-value">68</div>
+                                    <span class="hc-unit">次/分</span>
+                                </div>
+                                <div class="hc-chart">
+                                    <canvas data-spark="heart"></canvas>
+                                </div>
+                                <div class="hc-subtext">静息 · 今日平均</div>
+                            </div>
+
+                            <!-- 睡眠 -->
+                            <div class="health-card">
+                                <div class="hc-icon">
+                                    <span class="hc-icon-dot" style="background: #5e5ce6;"></span>
+                                    睡眠
+                                </div>
+                                <div class="hc-value-row">
+                                    <div class="hc-value">7:18</div>
+                                    <span class="hc-unit">小时</span>
+                                </div>
+                                <div class="hc-chart">
+                                    <canvas data-spark="sleep"></canvas>
+                                </div>
+                                <div class="hc-subtext">昨晚 · 深睡 1:42</div>
+                            </div>
+
+                            <!-- 运动时长 -->
+                            <div class="health-card">
+                                <div class="hc-icon">
+                                    <span class="hc-icon-dot" style="background: #30d158;"></span>
+                                    运动
+                                </div>
+                                <div class="hc-value-row">
+                                    <div class="hc-value">42</div>
+                                    <span class="hc-unit">分钟</span>
+                                </div>
+                                <div class="hc-chart">
+                                    <canvas data-spark="exercise"></canvas>
+                                </div>
+                                <div class="hc-subtext">本周累计 3:14</div>
+                            </div>
+
+                            <!-- 正念 -->
+                            <div class="health-card">
+                                <div class="hc-icon">
+                                    <span class="hc-icon-dot" style="background: #ff9f0a;"></span>
+                                    正念
+                                </div>
+                                <div class="hc-value-row">
+                                    <div class="hc-value">15</div>
+                                    <span class="hc-unit">分钟</span>
+                                </div>
+                                <div class="hc-chart">
+                                    <canvas data-spark="mindful"></canvas>
+                                </div>
+                                <div class="hc-subtext">晨间冥想</div>
+                            </div>
+
+                            <!-- 饮水 -->
+                            <div class="health-card">
+                                <div class="hc-icon">
+                                    <span class="hc-icon-dot" style="background: #64d2ff;"></span>
+                                    饮水
+                                </div>
+                                <div class="hc-value-row">
+                                    <div class="hc-value">6</div>
+                                    <span class="hc-unit">/ 8 杯</span>
+                                </div>
+                                <div class="hc-chart">
+                                    <canvas data-spark="water"></canvas>
+                                </div>
+                                <div class="hc-subtext">还差 2 杯完成目标</div>
+                            </div>
+                        </div>
+
+                        <!-- 健康类别列表 -->
+                        <div class="section-title" style="margin-top: 28px;">
+                            <h3>健康类别</h3>
+                        </div>
+
+                        <div class="category-list">
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #2c1c28;">
+                                    <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z" stroke="#ff375f" stroke-width="1.5" fill="rgba(255,55,95,0.2)"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">心脏</div>
+                                    <div class="cat-subtitle">心率 · 血氧 · 心电图</div>
+                                </div>
+                                <div class="cat-value">68 次/分</div>
+                                <span class="cat-arrow">&rsaquo;</span>
+                            </div>
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #1a202c;">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="#5e5ce6" stroke-width="1.5" fill="rgba(94,92,230,0.2)"/><path d="M12 6v6l4 2" stroke="#5e5ce6" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">睡眠</div>
+                                    <div class="cat-subtitle">昨晚 7 小时 18 分</div>
+                                </div>
+                                <div class="cat-value">7:18</div>
+                                <span class="cat-arrow">&rsaquo;</span>
+                            </div>
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #1a2a1f;">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12l3-3 3 3 4-4 3 3 3-3 3 3" stroke="#30d158" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">运动与健身</div>
+                                    <div class="cat-subtitle">活动 · 锻炼 · 站立</div>
+                                </div>
+                                <div class="cat-value">42 分钟</div>
+                                <span class="cat-arrow">&rsaquo;</span>
+                            </div>
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #2a2210;">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4" stroke="#ffd60a" stroke-width="1.5" fill="rgba(255,214,10,0.2)"/><path d="M8 14c-1 3 1 6 4 6s5-3 4-6" stroke="#ffd60a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">正念</div>
+                                    <div class="cat-subtitle">今日 15 分钟冥想</div>
+                                </div>
+                                <div class="cat-value">15 分钟</div>
+                                <span class="cat-arrow">&rsaquo;</span>
+                            </div>
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #2c1f10;">
+                                    <svg viewBox="0 0 24 24"><path d="M6 2h12v6c0 4-2 8-6 11-4-3-6-7-6-11V2z" stroke="#ff9f0a" stroke-width="1.5" fill="rgba(255,159,10,0.2)"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">营养</div>
+                                    <div class="cat-subtitle">饮食记录 · 水分摄入</div>
+                                </div>
+                                <div class="cat-value">6 / 8 杯</div>
+                                <span class="cat-arrow">&rsaquo;</span>
+                            </div>
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #1a202c;">
+                                    <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" stroke="#8e8e93" stroke-width="1.5" fill="rgba(142,142,147,0.2)"/><path d="M12 8v4l3 2" stroke="#8e8e93" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">身体指标</div>
+                                    <div class="cat-subtitle">体重 · BMI · 体脂率</div>
+                                </div>
+                                <div class="cat-value">62.4 kg</div>
+                                <span class="cat-arrow">&rsaquo;</span>
+                            </div>
+
+                            <div class="category-item">
+                                <div class="cat-icon" style="background: #1c2620;">
+                                    <svg viewBox="0 0 24 24"><path d="M12 4l8 16H4l8-16z" stroke="#30d158" stroke-width="1.5" fill="rgba(48,209,88,0.2)"/></svg>
+                                </div>
+                                <div class="cat-main">
+                                    <div class="cat-title">百岁之约</div>
+                                    <div class="cat-subtitle">你的健康轨道 · 4 星稳定</div>
+                                </div>
+                                <div class="cat-value accent-green">查看 &rsaquo;</div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ============ 共享 Tab ============ -->
+                    <div class="tab-page" id="tab-share">
+
+                        <div class="greeting">
+                            <h2>共享</h2>
+                            <div class="date">与关心的人分享你的健康</div>
+                        </div>
+
+                        <!-- 共享主卡 -->
+                        <div class="share-hero">
+                            <div class="share-hero-title">你与 3 个人共享</div>
+                            <div class="share-hero-sub">百岁之约的"共享"让你被父母、伴侣或亲密朋友温暖地看见，而不是被监督。</div>
+                            <div class="share-avatars">
+                                <div class="share-avatar purple">妈</div>
+                                <div class="share-avatar orange">爸</div>
+                                <div class="share-avatar blue">李</div>
+                                <div class="share-avatar pink" style="background: rgba(255,255,255,0.08); color: #8e8e93; font-size: 22px; line-height: 1;">+</div>
+                            </div>
+                        </div>
+
+                        <!-- 百岁之约的共享说明 -->
+                        <div class="share-tip">
+                            <div class="share-tip-icon">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z"/></svg>
+                            </div>
+                            <div class="share-tip-text">
+                                <strong>百岁之约的共享不是监控。</strong><br>
+                                你选择分享的人只看到"你今天是否在轨道上"、"睡眠是否大致充足"——不看具体数值，不让父母为你焦虑。
+                            </div>
+                        </div>
+
+                        <!-- 与你共享的人 -->
+                        <div class="share-section-title">与你共享的人</div>
+
+                        <!-- 妈妈 -->
+                        <div class="share-person">
+                            <div class="sp-avatar" style="background: linear-gradient(135deg, #5856d6, #7b7ce0);">妈</div>
+                            <div class="sp-main">
+                                <div class="sp-name">王惠芬 · 妈妈</div>
+                                <div class="sp-status">
+                                    <span class="sp-status-dot on"></span>
+                                    走在 4 星轨道上 · 睡眠 6:42
+                                </div>
+                                <div class="share-items">
+                                    <span class="share-item-tag" style="background: rgba(255,55,95,0.15); color: #ff6b8a;">百岁之约曲线</span>
+                                    <span class="share-item-tag" style="background: rgba(94,92,230,0.15); color: #8e8ce0;">睡眠</span>
+                                    <span class="share-item-tag" style="background: rgba(48,209,88,0.15); color: #6bd68a;">步数</span>
+                                </div>
+                            </div>
+                            <span class="sp-arrow">&rsaquo;</span>
+                        </div>
+
+                        <!-- 爸爸 -->
+                        <div class="share-person">
+                            <div class="sp-avatar" style="background: linear-gradient(135deg, #ff9f0a, #ffb340);">爸</div>
+                            <div class="sp-main">
+                                <div class="sp-name">张建国 · 爸爸</div>
+                                <div class="sp-status">
+                                    <span class="sp-status-dot warn"></span>
+                                    今早心率略偏高 · 提醒服药
+                                </div>
+                                <div class="share-items">
+                                    <span class="share-item-tag" style="background: rgba(255,55,95,0.15); color: #ff6b8a;">百岁之约曲线</span>
+                                    <span class="share-item-tag" style="background: rgba(250,42,85,0.15); color: #ff7a90;">心率</span>
+                                    <span class="share-item-tag" style="background: rgba(255,159,10,0.18); color: #ffb340;">用药提醒</span>
+                                </div>
+                            </div>
+                            <span class="sp-arrow">&rsaquo;</span>
+                        </div>
+
+                        <!-- 伴侣 -->
+                        <div class="share-person">
+                            <div class="sp-avatar" style="background: linear-gradient(135deg, #0a84ff, #5ac8fa);">李</div>
+                            <div class="sp-main">
+                                <div class="sp-name">李明 · 伴侣</div>
+                                <div class="sp-status">
+                                    <span class="sp-status-dot on"></span>
+                                    今天已完成步行目标 · 稳定 5 星
+                                </div>
+                                <div class="share-items">
+                                    <span class="share-item-tag" style="background: rgba(255,55,95,0.15); color: #ff6b8a;">百岁之约曲线</span>
+                                    <span class="share-item-tag" style="background: rgba(48,209,88,0.15); color: #6bd68a;">运动竞赛</span>
+                                </div>
+                            </div>
+                            <span class="sp-arrow">&rsaquo;</span>
+                        </div>
+
+                        <!-- 健康通知 -->
+                        <div class="share-section-title" style="margin-top: 24px;">最近的健康通知</div>
+
+                        <div class="notification" style="border-left-color: #ff375f;">
+                            <div class="notif-icon" style="background: rgba(255,55,95,0.18);">
+                                <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z" fill="#ff375f"/></svg>
+                            </div>
+                            <div class="notif-content">
+                                <div class="notif-title">爸爸 · 心率提醒</div>
+                                <div class="notif-body">爸爸今天上午静息心率达到 89 次/分，偏高了一点。他已完成服药打卡。</div>
+                                <div class="notif-time">今天 11:24</div>
+                            </div>
+                        </div>
+
+                        <div class="notification" style="border-left-color: #30d158;">
+                            <div class="notif-icon" style="background: rgba(48,209,88,0.18);">
+                                <svg viewBox="0 0 24 24"><path d="M4 12l3-3 3 3 4-4 3 3 3-3 3 3" stroke="#30d158" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <div class="notif-content">
+                                <div class="notif-title">妈妈 · 完成了百岁目标</div>
+                                <div class="notif-body">妈妈已连续 5 天稳定在 4 星轨道上，睡眠和步数都达标了！</div>
+                                <div class="notif-time">昨天 22:10</div>
+                            </div>
+                        </div>
+
+                        <div class="notification" style="border-left-color: #ff9f0a;">
+                            <div class="notif-icon" style="background: rgba(255,159,10,0.18);">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ff9f0a" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                            </div>
+                            <div class="notif-content">
+                                <div class="notif-title">李明 · 邀请你参加本周运动挑战</div>
+                                <div class="notif-body">"一起完成 3 次 30 分钟步行吧，我已经走了 2 次！" — 李明</div>
+                                <div class="notif-time">昨天 19:45</div>
+                            </div>
+                        </div>
+
+                        <div class="notification" style="border-left-color: #5e5ce6;">
+                            <div class="notif-icon" style="background: rgba(94,92,230,0.18);">
+                                <svg viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3" stroke="#5e5ce6" stroke-width="2" stroke-linecap="round"/></svg>
+                            </div>
+                            <div class="notif-content">
+                                <div class="notif-title">百岁之约 · 你的周报已生成</div>
+                                <div class="notif-body">本周你平均 4.2 星，比上周提升 0.3 星。睡眠和运动贡献最大。</div>
+                                <div class="notif-time">周一 08:00</div>
+                            </div>
+                        </div>
+
+                        <div style="height: 30px;"></div>
+
+                    </div>
+
+                </div>
+
+                <!-- ============ 清晨唤醒 Morning ============ -->
+                <div class="moment-modal moment-morning" id="moment-morning">
+                    <div class="moment-close" data-close>✕</div>
+                    <div class="moment-morning-sun"></div>
+                    <div class="moment-morning-sunrise"></div>
+                    <div class="moment-morning-content">
+                        <div class="moment-morning-greeting">早上好，张女士</div>
+                        <div class="moment-morning-time">07:30</div>
+
+                        <div class="moment-morning-card">
+                            <div class="moment-morning-card-title">昨晚的睡眠</div>
+                            <div class="moment-morning-sleep-big">7<span>:</span>18<span>小时</span></div>
+                            <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1);">
+                                <div class="moment-morning-sleep-row" style="margin-bottom: 6px;">
+                                    <span class="moment-morning-sleep-label">深睡</span>
+                                    <span class="moment-morning-sleep-value">1 小时 42 分</span>
+                                </div>
+                                <div class="moment-morning-sleep-row" style="margin-bottom: 6px;">
+                                    <span class="moment-morning-sleep-label">入睡时间</span>
+                                    <span class="moment-morning-sleep-value">昨晚 23:48</span>
+                                </div>
+                                <div class="moment-morning-sleep-row">
+                                    <span class="moment-morning-sleep-label">醒来次数</span>
+                                    <span class="moment-morning-sleep-value">2 次</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="moment-morning-hint">
+                            <div class="moment-morning-hint-line">昨晚睡眠质量不错，深睡比例达到了 23%。</div>
+                            <div class="moment-morning-hint-line">今天试着在傍晚前走满 8,000 步，能稳稳守住 4 星轨道。</div>
+                        </div>
+
+                        <div class="moment-morning-btn" data-close>开启新的一天</div>
+                    </div>
+                </div>
+
+                <!-- ============ 运动激励 Exercise ============ -->
+                <div class="moment-modal moment-exercise" id="moment-exercise">
+                    <div class="moment-close" data-close>✕</div>
+                    <div class="moment-exercise-confetti" id="confetti-container"></div>
+                    <div class="moment-exercise-content">
+                        <div class="moment-exercise-bigtitle">太棒了！</div>
+                        <div class="moment-exercise-subtitle">你今天已经走满 8,427 步</div>
+
+                        <div class="moment-exercise-badge">
+                            <div class="moment-exercise-badge-ring"></div>
+                            <svg class="moment-exercise-badge-svg" viewBox="0 0 100 100" fill="none">
+                                <circle cx="50" cy="50" r="38" stroke="#7a4a00" stroke-width="3" stroke-dasharray="4 4" opacity="0.4"/>
+                                <path d="M35 55 L45 65 L65 40" stroke="#7a4a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="50" cy="50" r="8" fill="#7a4a00" opacity="0.3"/>
+                            </svg>
+                        </div>
+
+                        <div class="moment-exercise-stats">
+                            <div class="moment-exercise-stat-row">
+                                <span class="moment-exercise-stat-label">步数</span>
+                                <span class="moment-exercise-stat-value">8,427 步</span>
+                            </div>
+                            <div class="moment-exercise-stat-row">
+                                <span class="moment-exercise-stat-label">距离</span>
+                                <span class="moment-exercise-stat-value">6.2 公里</span>
+                            </div>
+                            <div class="moment-exercise-stat-row">
+                                <span class="moment-exercise-stat-label">消耗热量</span>
+                                <span class="moment-exercise-stat-value">320 千卡</span>
+                            </div>
+                            <div class="moment-exercise-stat-row">
+                                <span class="moment-exercise-stat-label">百岁之约曲线</span>
+                                <span class="moment-exercise-stat-value">↑ 向上攀升</span>
+                            </div>
+                        </div>
+
+                        <div class="moment-warning-btn" data-close style="margin-top: auto;">继续加油</div>
+                    </div>
+                </div>
+
+                <!-- ============ 轻度预警 Warning ============ -->
+                <div class="moment-modal moment-warning" id="moment-warning">
+                    <div class="moment-close" data-close>✕</div>
+                    <div class="moment-warning-content">
+                        <div class="moment-warning-top">
+                            <div class="moment-warning-title">今天有点累了</div>
+                            <div class="moment-warning-desc">静息心率比你的基线偏高一些，或许是压力或疲劳的信号。不是警报，是一次温柔的提醒。</div>
+                        </div>
+
+                        <div class="moment-warning-hr-card">
+                            <div class="moment-warning-hr-row">
+                                <div class="moment-warning-hr-item">
+                                    <div class="moment-warning-hr-value">76</div>
+                                    <div class="moment-warning-hr-label">今日平均</div>
+                                </div>
+                                <div class="moment-warning-hr-item">
+                                    <div class="moment-warning-hr-value">68</div>
+                                    <div class="moment-warning-hr-label">你的基线</div>
+                                </div>
+                                <div class="moment-warning-hr-item">
+                                    <div class="moment-warning-hr-value">+8</div>
+                                    <div class="moment-warning-hr-label">差异</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="moment-warning-breath" id="breath-circle">
+                            <div class="moment-warning-breath-outer"></div>
+                            <div class="moment-warning-breath-inner">
+                                <span class="moment-warning-breath-text" id="breath-text">准备</span>
+                            </div>
+                        </div>
+
+                        <div class="moment-warning-counter" id="breath-counter">1 分钟深呼吸引导 · 点击开始</div>
+
+                        <div class="moment-warning-tip">
+                            <span>吸气 4 秒 · 呼气 6 秒<br>做完后你会感到放松一些。</span>
+                        </div>
+
+                        <div class="moment-warning-btn" id="breath-start">开始深呼吸</div>
+                    </div>
+                </div>
+
+                <!-- ============ 睡前回顾 Night ============ -->
+                <div class="moment-modal moment-night" id="moment-night">
+                    <div class="moment-close" data-close>✕</div>
+                    <div class="moment-night-stars" id="stars-container"></div>
+                    <div class="moment-night-moon"></div>
+
+                    <div class="moment-night-content">
+                        <div class="moment-night-greeting">22:15 · 周日</div>
+                        <div class="moment-night-title">晚安，张女士</div>
+
+                        <div class="moment-night-summary">
+                            <div class="moment-night-summary-icon">⭐</div>
+                            <div class="moment-night-summary-text">
+                                <div class="moment-night-summary-title">今天稳定在 4 星</div>
+                                <div class="moment-night-summary-desc">睡眠 7:18 · 步数 8,427 · 心率 68 bpm</div>
+                            </div>
+                        </div>
+
+                        <div class="moment-night-section-title">今天做得好的事</div>
+
+                        <div class="moment-night-good">
+                            <div class="moment-night-good-icon">✓</div>
+                            <div class="moment-night-good-text">中午后没有喝含咖啡因的饮品</div>
+                        </div>
+                        <div class="moment-night-good">
+                            <div class="moment-night-good-icon">✓</div>
+                            <div class="moment-night-good-text">傍晚散步了 30 分钟</div>
+                        </div>
+                        <div class="moment-night-good">
+                            <div class="moment-night-good-icon">✓</div>
+                            <div class="moment-night-good-text">睡眠 7 小时 18 分，达标了</div>
+                        </div>
+
+                        <div class="moment-night-section-title">明天的小目标</div>
+                        <div class="moment-night-tomorrow-card">
+                            <div class="moment-night-tomorrow-icon">☉</div>
+                            <div class="moment-night-tomorrow-text">
+                                <strong>11:30 前入睡</strong>
+                                <span>如果能做到，这星期就全是 4 星了。</span>
+                            </div>
+                        </div>
+
+                        <div class="moment-night-btn" data-close>熄灯，睡个好觉</div>
+
+                        <div class="moment-night-goodnight">明早 07:30 · 我们继续</div>
+                    </div>
+                </div>
+
+                <!-- 底部 Tab Bar -->
+                <div class="tab-bar">
+                    <div class="tab-item active" data-tab="summary">
+                        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+                        <span class="tab-label">摘要</span>
+                    </div>
+                    <div class="tab-item" data-tab="share">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M14 20c.3-2.2 2-3.5 4-3.5" stroke-linecap="round"/></svg>
+                        <span class="tab-label">共享</span>
+                    </div>
+                </div>
+
+                <div class="home-indicator"></div>
+
+            </div>
+        </div>
+
+        <div class="desktop-hint">
+            <strong>💡 体验提示</strong><br>
+            点击底部的"摘要 / 共享"切换 Tab · 在真实手机上这是一个完整的 iOS 健康风格 App。
+        </div>
+    </div>
+
+    <script>
+        // ============== Tab 切换 ==============
+        const tabItems = document.querySelectorAll('.tab-item');
+        const tabPages = document.querySelectorAll('.tab-page');
+
+        tabItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const tab = item.dataset.tab;
+                tabItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                tabPages.forEach(p => p.classList.remove('active'));
+                document.getElementById('tab-' + tab).classList.add('active');
+
+                // 滚动到顶部
+                document.getElementById('content-scroll').scrollTop = 0;
+
+                // 重新初始化曲线图表（首次切换时）
+                if (tab === 'summary' && !window._curveInited) {
+                    // 曲线在首次渲染时已画
+                }
+            });
+        });
+
+        // ============== 百岁之约曲线（大图） ==============
+        const fcCtx = document.getElementById('featureCurveChart');
+        if (fcCtx) {
+            const fcCanvas = fcCtx;
+            // 绘制自定义曲线 - 用 SVG 代替 chart.js，更可控
+            const container = fcCtx.parentElement;
+            container.innerHTML = `
+                <svg viewBox="0 0 360 110" width="100%" height="100%" preserveAspectRatio="none" style="display:block;">
+                    <defs>
+                        <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#ff375f;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#30d158;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="areaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ff375f;stop-opacity:0.25" />
+                            <stop offset="100%" style="stop-color:#30d158;stop-opacity:0.05" />
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- 背景网格（淡化的水平线） -->
+                    <line x1="0" y1="30" x2="360" y2="30" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                    <line x1="0" y1="55" x2="360" y2="55" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                    <line x1="0" y1="80" x2="360" y2="80" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+                    <!-- 目标区域（一条柔和的"理想"带） -->
+                    <path d="M 0,45 Q 40,40 80,38 T 180,30 T 280,25 T 360,22"
+                          stroke="rgba(255,255,255,0.18)" stroke-width="18" stroke-linecap="round" fill="none"/>
+                    <path d="M 0,45 Q 40,40 80,38 T 180,30 T 280,25 T 360,22"
+                          stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-dasharray="4 4"/>
+
+                    <!-- 用户路径 3 星到 4 星（从波动到趋稳） -->
+                    <path id="user-path"
+                          d="M 0,85 L 10,80 L 20,88 L 30,75 L 40,82 L 50,70 L 60,78 L 70,65 L 80,72 L 90,60 L 100,68 L 110,55 L 120,62 L 130,50 L 140,55 L 150,45 L 160,50 L 170,40 L 180,44 L 190,38 L 200,42 L 210,36 L 220,40 L 230,34 L 240,38 L 250,32 L 260,36 L 270,30 L 280,34 L 290,28 L 300,32 L 310,27 L 320,30 L 330,25 L 340,28 L 350,24 L 360,26"
+                          stroke="url(#curveGrad)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                          style="stroke-dasharray: 500; stroke-dashoffset: 500; animation: drawCurve 2.2s ease-out forwards;"/>
+
+                    <!-- 当前点标记 -->
+                    <g id="current-marker">
+                        <circle cx="360" cy="26" r="10" fill="#30d158" opacity="0.3">
+                            <animate attributeName="r" values="8;16;8" dur="2.2s" repeatCount="indefinite"/>
+                            <animate attributeName="opacity" values="0.4;0;0.4" dur="2.2s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="360" cy="26" r="5" fill="#30d158" stroke="#fff" stroke-width="2"/>
+                    </g>
+
+                    <!-- 起点标记（3 星） -->
+                    <circle cx="0" cy="85" r="4" fill="#ff9f0a" stroke="#fff" stroke-width="1.5"/>
+
+                    <!-- 星标注 -->
+                    <text x="0" y="102" font-size="9" fill="#8e8e93" font-family="inherit" font-weight="500">3 星 · 开始</text>
+                    <text x="310" y="102" font-size="9" fill="#30d158" font-family="inherit" font-weight="600">4 星 · 现在</text>
+                </svg>
+            `;
+
+            // 注入动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes drawCurve {
+                    to { stroke-dashoffset: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            window._curveInited = true;
+        }
+
+        // ============== 小 Sparkline 迷你图 ==============
+        function drawSparkline(canvas, data, color) {
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            ctx.scale(dpr, dpr);
+
+            // 计算坐标
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const range = max - min || 1;
+            const padding = 4;
+            const chartW = w - padding * 2;
+            const chartH = h - padding * 2;
+
+            const points = data.map((v, i) => ({
+                x: padding + (i / (data.length - 1)) * chartW,
+                y: padding + chartH - ((v - min) / range) * chartH
+            }));
+
+            // 画填充区
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, h);
+            points.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(points[points.length - 1].x, h);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, color + '55');
+            grad.addColorStop(1, color + '00');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // 画线
+            ctx.beginPath();
+            points.forEach((p, i) => {
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // 最后一个点
+            const last = points[points.length - 1];
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+        }
+
+        // 初始化每个 sparkline
+        function initSparklines() {
+            const sparkConfigs = [
+                { name: 'steps', data: [3200, 5400, 4100, 6200, 7800, 5900, 8427], color: '#ff375f' },
+                { name: 'heart', data: [72, 70, 68, 74, 71, 69, 68, 66, 70, 68, 67, 66], color: '#fa2a55' },
+                { name: 'sleep', data: [5.8, 6.2, 5.5, 6.8, 7.0, 7.2, 7.3], color: '#5e5ce6' },
+                { name: 'exercise', data: [20, 35, 25, 40, 30, 48, 42], color: '#30d158' },
+                { name: 'mindful', data: [5, 8, 0, 12, 10, 15, 15], color: '#ff9f0a' },
+                { name: 'water', data: [4, 6, 5, 7, 6, 5, 6], color: '#64d2ff' }
+            ];
+
+            sparkConfigs.forEach(cfg => {
+                const el = document.querySelector(`[data-spark="${cfg.name}"]`);
+                if (el) {
+                    setTimeout(() => drawSparkline(el, cfg.data, cfg.color), 50);
+                }
+            });
+        }
+
+        // 初次 + 每次 DOM 尺寸变化时重绘
+        initSparklines();
+        window.addEventListener('resize', initSparklines);
+
+        // ============= 4 个时刻页面交互逻辑 =============
+
+        // --- 打开/关闭时刻页面 ---
+        function openMoment(name) {
+            const modal = document.getElementById('moment-' + name);
+            if (modal) modal.classList.add('active');
+
+            // 页面打开时的特定初始化
+            if (name === 'exercise') startConfetti();
+            if (name === 'night') initStars();
+            if (name === 'warning') resetBreath();
+        }
+
+        function closeAllMoments() {
+            document.querySelectorAll('.moment-modal').forEach(m => m.classList.remove('active'));
+            stopBreath();
+            stopConfetti();
+        }
+
+        // 卡片点击 → 打开对应时刻
+        document.querySelectorAll('.moment-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const name = card.dataset.moment;
+                openMoment(name);
+            });
+        });
+
+        // 关闭按钮点击
+        document.querySelectorAll('[data-close]').forEach(el => {
+            el.addEventListener('click', closeAllMoments);
+        });
+
+        // --- 彩屑动画（运动激励） ---
+        let confettiTimers = [];
+        const confettiColors = ['#ffd60a', '#ff9f0a', '#30d158', '#64d2ff', '#ff375f', '#5e5ce6'];
+
+        function startConfetti() {
+            stopConfetti();
+            const container = document.getElementById('confetti-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const w = container.clientWidth || 390;
+            const h = container.clientHeight || 844;
+
+            // 生成 60 个彩屑，分批下落
+            for (let i = 0; i < 60; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const left = Math.random() * w;
+                const delay = Math.random() * 0.8;
+                const duration = 2 + Math.random() * 2;
+                const size = 6 + Math.random() * 8;
+                piece.style.left = left + 'px';
+                piece.style.width = size + 'px';
+                piece.style.height = (size * 1.6) + 'px';
+                piece.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                piece.style.animation = `confettiFall ${duration}s ${delay}s linear infinite`;
+                piece.style.opacity = '0';
+                container.appendChild(piece);
+            }
+        }
+
+        function stopConfetti() {
+            const container = document.getElementById('confetti-container');
+            if (container) container.innerHTML = '';
+        }
+
+        // --- 星星动画（睡前回顾） ---
+        function initStars() {
+            const container = document.getElementById('stars-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const w = container.clientWidth || 390;
+            const h = container.clientHeight || 844;
+
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * w + 'px';
+                star.style.top = Math.random() * (h * 0.6) + 'px';
+                const size = 2 + Math.random() * 3;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (2 + Math.random() * 3) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // --- 深呼吸引导（轻度预警） ---
+        let breathTimer = null;
+        let breathRunning = false;
+
+        function resetBreath() {
+            stopBreath();
+            const circle = document.getElementById('breath-circle');
+            const text = document.getElementById('breath-text');
+            const counter = document.getElementById('breath-counter');
+            const btn = document.getElementById('breath-start');
+            if (circle) circle.classList.remove('phase-inhale', 'phase-exhale');
+            if (text) text.textContent = '准备';
+            if (counter) counter.textContent = '1 分钟深呼吸引导 · 点击开始';
+            if (btn) btn.textContent = '开始深呼吸';
+        }
+
+        function startBreath() {
+            if (breathRunning) {
+                stopBreath();
+                return;
+            }
+            breathRunning = true;
+            const circle = document.getElementById('breath-circle');
+            const text = document.getElementById('breath-text');
+            const counter = document.getElementById('breath-counter');
+            const btn = document.getElementById('breath-start');
+            if (btn) btn.textContent = '停止';
+
+            // 6 轮 × 10 秒（吸气 4s + 呼气 6s）= 1 分钟
+            let round = 0;
+            const totalRounds = 6;
+
+            function doRound() {
+                if (!breathRunning || round >= totalRounds) {
+                    stopBreath();
+                    if (text) text.textContent = '完成 ✓';
+                    if (counter) counter.textContent = '感觉放松一些了吗？';
+                    if (btn) btn.textContent = '再来一次';
+                    return;
+                }
+
+                // 吸气 4 秒
+                if (circle) {
+                    circle.classList.remove('phase-exhale');
+                    circle.classList.add('phase-inhale');
+                }
+                if (text) text.textContent = '吸气';
+                if (counter) counter.textContent = `第 ${round + 1} / ${totalRounds} 轮`;
+
+                breathTimer = setTimeout(() => {
+                    if (!breathRunning) return;
+                    // 呼气 6 秒
+                    if (circle) {
+                        circle.classList.remove('phase-inhale');
+                        circle.classList.add('phase-exhale');
+                    }
+                    if (text) text.textContent = '呼气';
+                    breathTimer = setTimeout(() => {
+                        round++;
+                        doRound();
+                    }, 6000);
+                }, 4000);
+            }
+
+            doRound();
+        }
+
+        function stopBreath() {
+            breathRunning = false;
+            if (breathTimer) {
+                clearTimeout(breathTimer);
+                breathTimer = null;
+            }
+            const circle = document.getElementById('breath-circle');
+            if (circle) circle.classList.remove('phase-inhale', 'phase-exhale');
+            const text = document.getElementById('breath-text');
+            if (text) text.textContent = '准备';
+            const counter = document.getElementById('breath-counter');
+            if (counter) counter.textContent = '1 分钟深呼吸引导 · 点击开始';
+            const btn = document.getElementById('breath-start');
+            if (btn && btn.textContent === '停止') {
+                btn.textContent = '开始深呼吸';
+            }
+        }
+
+        const breathBtn = document.getElementById('breath-start');
+        if (breathBtn) breathBtn.addEventListener('click', startBreath);
+
+    </script>
+
+</body>
+</html>
